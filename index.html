@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+  <meta name="theme-color" content="#0d1b3e"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="CMA Admin"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
+  <title>CMA Ruiru — Admin</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:#0d1b3e;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+    #root{min-height:100vh;min-height:-webkit-fill-available}
+    #loader{display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(135deg,#0d1b3e,#1e3a8a,#2563eb);flex-direction:column;gap:16px;position:fixed;inset:0;z-index:9999;transition:opacity 0.4s ease}
+    #loader.fade{opacity:0;pointer-events:none}
+    #loader-logo{width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,0.6);overflow:hidden;display:flex;align-items:center;justify-content:center;background:white;box-shadow:0 8px 40px rgba(0,0,0,0.5),0 0 0 6px rgba(255,255,255,0.15)}
+    #loader-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+    #loader-name{font-size:18px;font-weight:900;color:white;text-align:center;padding:0 20px}
+    #loader-sub{font-size:11px;color:rgba(255,255,255,0.5);letter-spacing:2px;text-transform:uppercase}
+    #loader-bar{width:80px;height:3px;background:rgba(255,255,255,0.15);border-radius:99px;overflow:hidden;margin-top:8px}
+    #loader-fill{height:100%;width:0%;background:white;border-radius:99px;animation:load 1.8s ease forwards}
+    @keyframes load{0%{width:0%}60%{width:70%}100%{width:100%}}
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div id="loader">
+      <div id="loader-logo"><img src="data:image/jpeg;base64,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" alt="CMA Logo" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/></div>
+      <div id="loader-name">St Francis of Assisi CMA</div>
+      <div id="loader-sub">RUIRU PARISH · ADMIN</div>
+      <div id="loader-bar"><div id="loader-fill"></div></div>
+    </div>
+  </div>
+  <!-- SheetJS for Excel reading -->
+  <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script type="text/babel" data-presets="react">
+const {useState,useMemo,useEffect,useRef} = React;
+const SK="cma_ruiru_v13";
+const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const CL=["Cluster 1","Cluster 2","Cluster 3","Cluster 4","Cluster 5","Cluster 6","Cluster 7","Cluster 8"];
+const CC=["#60a5fa","#818cf8","#f87171","#34d399","#a78bfa","#38bdf8","#fb923c","#4ade80"];
+const K=n=>"KES "+Number(n||0).toLocaleString();
+const ld=()=>{try{const r=localStorage.getItem(SK);return r?JSON.parse(r):{};}catch(e){return{};}};
+const sv=d=>{try{localStorage.setItem(SK,JSON.stringify(d));}catch(e){}};
+const GR="#4ade80",RD="#f87171";
+const HG="linear-gradient(135deg,#0d1b3e,#1e3a8a,#2563eb)";
+const AG="linear-gradient(135deg,#1e3a8a,#2563eb)";
+const GG="linear-gradient(135deg,#14532d,#16a34a)";
+const RG="linear-gradient(135deg,#7f1d1d,#dc2626)";
+const TABS=["Dashboard","Members","Finance","Events","More"];
+const CTABS=["Reg","Affil","Monthly","Other","Arrears"];
+const DK={bg:"#060d1a",hd:"#04080f",cd:"#0d1a2e",cb:"rgba(255,255,255,0.04)",tx:"#f1f5f9",su:"#7a8fa6",br:"rgba(255,255,255,0.08)",sh:"0 4px 24px rgba(0,0,0,0.4)",dt:RD,st:GR,db:"rgba(220,38,38,0.12)",sb:"rgba(22,163,74,0.12)",wb:"rgba(37,99,235,0.12)",wt:"#60a5fa"};
+const LT={bg:"#f0f4ff",hd:"#ffffff",cd:"#ffffff",cb:"rgba(0,0,0,0.04)",tx:"#0d1b3e",su:"#64748b",br:"rgba(0,0,0,0.1)",sh:"0 2px 12px rgba(14,30,80,0.1)",dt:"#dc2626",st:"#16a34a",db:"rgba(220,38,38,0.08)",sb:"rgba(22,163,74,0.08)",wb:"rgba(37,99,235,0.08)",wt:"#2563eb"};
+
+const css=`
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes press{0%{transform:scale(1)}35%{transform:scale(0.87)}80%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ptrBounce{0%{opacity:0;transform:translateX(-50%) translateY(-50px) scale(0.6)}65%{transform:translateX(-50%) translateY(5px) scale(1.08)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+@keyframes ptrPing{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,0.5)}50%{box-shadow:0 0 0 10px rgba(37,99,235,0)}}
+@keyframes ptrExit{to{opacity:0;transform:translateX(-50%) translateY(-28px) scale(0.75)}}
+@keyframes ptrArrow{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.tc{animation:fadeUp 0.28s cubic-bezier(.22,1,.36,1) both}
+.ci{animation:fadeUp 0.32s cubic-bezier(.22,1,.36,1) both}
+.ci:nth-child(1){animation-delay:.04s}.ci:nth-child(2){animation-delay:.08s}
+.ci:nth-child(3){animation-delay:.12s}.ci:nth-child(4){animation-delay:.16s}.ci:nth-child(5){animation-delay:.20s}
+.si{animation:slideIn 0.25s cubic-bezier(.22,1,.36,1) both}
+.mi{animation:fadeIn 0.2s ease both}
+.pr{transition:transform 0.14s cubic-bezier(.22,1,.36,1);transform-origin:center;-webkit-tap-highlight-color:transparent}
+.pr:active{animation:press 0.38s cubic-bezier(.22,1,.36,1) both}
+.bt{transition:transform 0.1s,opacity 0.1s;-webkit-tap-highlight-color:transparent}
+.bt:active{transform:scale(0.93);opacity:0.8}
+.sp{animation:spin 0.65s linear infinite;display:inline-block}
+.pp{animation:ptrPing 1.1s ease-in-out infinite}
+.pa{animation:ptrArrow 0.9s ease-in-out infinite}
+`;
+
+function AdminApp(){
+  const s0=useMemo(()=>ld(),[]);
+
+  // ── HOOKS (must all come first) ───────────────────────────────
+  const [tab,setTab]=useState(0);
+  const [ft,setFt]=useState(0);
+  const [mt,setMt]=useState(0);
+  const [ct,setCt]=useState(0);
+  const [mem,setMem]=useState(s0.members||[]);
+  const [con,setCon]=useState(s0.contribs||{});
+  const [evs,setEvs]=useState(s0.events||[]);
+  const [inc,setInc]=useState(s0.income||[]);
+  const [exp,setExp]=useState(s0.expenses||[]);
+  const [op,setOp]=useState(s0.opening||0);
+  const [org,setOrg]=useState(s0.org||"St. Francis of Assisi Zone CMA");
+  const [br,setBr]=useState(s0.branch||"Ruiru Parish");
+  const [yr,setYr]=useState(s0.yr||new Date().getFullYear());
+  const [pin,setPin]=useState(s0.pin||"1234");
+  const [logo,setLogo]=useState(s0.logo||"");
+  const [rt,setRt]=useState(s0.regTarget||500);
+  const [at,setAt]=useState(s0.afilTarget||1300);
+  const [mot,setMot]=useState(s0.moTarget||100);
+  const [adm,setAdm]=useState(false);
+  const [mf,setMf]=useState({name:"",phone:"",desig:"Member",cluster:"Cluster 1"});
+  const [ecM,setEcM]=useState(null);
+  const [ecF,setEcF]=useState({});
+  const [pIn,setPIn]=useState("");
+  const [pEr,setPEr]=useState("");
+  const [np1,setNp1]=useState("");
+  const [np2,setNp2]=useState("");
+  const [aEv,setAEv]=useState(null);
+  const [eF,setEF]=useState({name:"",date:"",desc:""});
+  const [cEI,setCEI]=useState(null);
+  const [cF,setCF]=useState({name:"",amount:"",status:"paid",note:""});
+  const [pt,setPt]=useState("");
+  const [iF,setIF]=useState({desc:"",amount:""});
+  const [xF,setXF]=useState({item:"",amount:""});
+  const [waMsg,setWaMsg]=useState(s0.waMsg||"Dear *{name}*,\n\nYour outstanding balance with St Francis of Assisi CMA Ruiru is *{amount}*.\n\nKindly settle at the next meeting.\n\nGod bless 🙏");
+  const [waMsgAck,setWaMsgAck]=useState(s0.waMsgAck||"Dear *{name}*,\n\nThank you for your contributions to St Francis of Assisi CMA Ruiru.\n\n✅ Registration: *{reg}*\n✅ Affiliation: *{affil}*\n✅ Monthly paid: *{monthly}*\n\nYour account is fully cleared. God bless you 🙏");
+  const [su,setSu]=useState(s0.syncUrl||"https://script.google.com/macros/s/AKfycbwv380Pyb8DcncBRJJm1d2ZB02Vt2Ok9TATRPPBUtlrxgP63RmwgkmgxJ4sPhQ3KzwH5A/exec");
+  const [ss,setSs]=useState("");
+  const [ls,setLs]=useState(s0.lastSync||"");
+  const [iR,setIR]=useState([]);
+  const [iSt,setISt]=useState("upload");
+  const [iM,setIM]=useState("");
+  const [modal,setModal]=useState("");
+  const [confirmDel,setConfirmDel]=useState(null);
+  const [mtgSel,setMtgSel]=useState({});  // {memberId: {reg:0,affil:0,monthly:0,pamoja:0}}
+  const [mtgType,setMtgType]=useState("monthly"); // what type of contribution
+  const [ptr,setPtr]=useState("idle");
+  const [dk,setDk]=useState(()=>{try{return localStorage.getItem("cma_dk")!=="false";}catch(e){return true;}});
+  const [fs,setFs]=useState(()=>{try{return parseInt(localStorage.getItem("cma_fs")||"14");}catch(e){return 14;}});
+  const ty=useRef(0);
+  const mRef=useRef(null);
+  const lgR=useRef(null);
+  const imR=useRef(null);
+  useEffect(()=>{
+    // Normalize any cluster names saved as plain numbers e.g. "6" → "Cluster 6"
+    var needsFix=mem.some(m=>{var c=String(m.cluster||"");return /^\d$/.test(c.trim());});
+    if(needsFix){
+      setMem(p=>p.map(m=>{
+        var c=String(m.cluster||"").trim();
+        if(/^\d$/.test(c))return{...m,cluster:"Cluster "+c};
+        var num=c.match(/^cluster\s*(\d)/i);
+        if(num)return{...m,cluster:"Cluster "+num[1]};
+        return m;
+      }));
+    }
+  },[]);
+  useEffect(()=>{sv({members:mem,contribs:con,events:evs,income:inc,expenses:exp,opening:op,org,branch:br,yr,pin,logo,regTarget:rt,afilTarget:at,moTarget:mot,syncUrl:su,lastSync:ls,waMsg});},[mem,con,evs,inc,exp,op,org,br,yr,pin,logo,rt,at,mot,waMsg,waMsgAck]);
+  useEffect(()=>{try{localStorage.setItem("cma_dk",String(dk));}catch(e){}},[dk]);
+  useEffect(()=>{try{localStorage.setItem("cma_fs",String(fs));}catch(e){}},[fs]);
+
+  // ── Theme (reactive to dk state) ─────────────────
+  const T=dk?DK:LT;
+  const IS={width:"100%",padding:"11px 14px",borderRadius:12,border:"1px solid "+T.br,fontSize:13,background:T.cb,color:T.tx,fontFamily:"inherit",boxSizing:"border-box",outline:"none"};
+  const CD={background:T.cd,border:"1px solid "+T.br,borderRadius:18,boxShadow:T.sh,padding:"16px",marginBottom:12};
+  const RW={display:"flex",justifyContent:"space-between",alignItems:"center"};
+  const el=new Date().getMonth()+1;
+
+  // ── COMPUTED ─────────────────────────────────────────────────
+  const gc=id=>con[id]||{reg:0,affiliation:0,monthly:{},others:{},remarks:"",prevArrears:0,arrearsList:[]};
+  const getPrevArr=c=>{
+    if(c.arrearsList&&c.arrearsList.length)return c.arrearsList.reduce((s,a)=>s+a.amount,0);
+    return c.prevArrears||0;
+  };
+  const ms=useMemo(()=>mem.map(m=>{const c=gc(m.id);const mp=Object.values(c.monthly||{}).reduce((s,v)=>s+v,0);const ma=Math.max(0,el*mot-mp);const ta=getPrevArr(c)+Math.max(0,rt-(c.reg||0))+Math.max(0,at-(c.affiliation||0))+ma;return{...m,c,mp,ma,ta};}),[mem,con,el,rt,at,mot]);
+  const cs=useMemo(()=>CL.map((cl,ci)=>{
+    var clNum=cl.replace("Cluster ","").trim();
+    const m2=ms.filter(m=>{
+      var mc=String(m.cluster||"").trim();
+      var mcNum=mc.replace(/cluster/i,"").replace(/\s/g,"").trim();
+      return mcNum===clNum||mc===cl||mc.toLowerCase()===cl.toLowerCase();
+    });const pd=m2.filter(m=>m.ta===0).length;return{cl,ci,cnt:m2.length,co:m2.length?Math.round(pd/m2.length*100):0,color:CC[ci]};}),[ms]);
+  const ar=ms.filter(m=>m.ta>0).sort((a,b)=>b.ta-a.ta);
+  const nl=ms.filter(m=>m.ta>0);
+  const ti=inc.reduce((s,i)=>s+i.amount,0);
+  const te=exp.reduce((s,e)=>s+e.amount,0);
+  const nb=op+ti-te;
+
+  // ── HANDLERS ─────────────────────────────────────────────────
+  function oEC(m){setEcM(m);const c=gc(m.id);setEcF({reg:c.reg||0,affiliation:c.affiliation||0,monthly:c.monthly||{},others:c.others||{},remarks:c.remarks||"",prevArrears:c.prevArrears||0,arrearsList:c.arrearsList||[]});setModal("ec");}
+  function svEC(){if(!ecM)return;setCon(p=>({...p,[ecM.id]:ecF}));setModal("");}
+  function aM(){if(!mf.name.trim())return;setMem(p=>[...p,{...mf,id:Date.now(),name:mf.name.trim()}]);setMf({name:"",phone:"",desig:"Member",cluster:"Cluster 1"});setModal("");}
+  function dM(id){setMem(p=>p.filter(m=>m.id!==id));setCon(p=>{const n={...p};delete n[id];return n;});}
+  function aEV(){if(!eF.name.trim())return;setEvs(p=>[...p,{...eF,id:Date.now(),contributors:[],expenses:[]}]);setEF({name:"",date:"",desc:""});setModal("");}
+  function aCo(){setEvs(p=>p.map(e=>e.id===cEI?{...e,contributors:[...e.contributors,{...cF,id:Date.now(),amount:parseInt(cF.amount)||0}]}:e));setCF({name:"",amount:"",status:"paid",note:""});setModal("");}
+  function doPaste(){const res=pt.split("\n").filter(l=>l.trim()).map(l=>{const am=l.match(/KES?\s*([\d,]+)/i);const st=l.toLowerCase().includes("ok")||l.toLowerCase().includes("paid");const nm=l.replace(/KES?\s*[\d,]+/gi,"").replace(/ok|paid/gi,"").trim().replace(/^[-:*.]+/,"").trim();if(nm.length<2)return null;return{id:Date.now()+Math.random(),name:nm,amount:am?parseInt(am[1].replace(/,/g,"")):0,status:st?"paid":"pending",note:""};}).filter(Boolean);if(!res.length)return;setEvs(p=>p.map(e=>e.id===cEI?{...e,contributors:[...e.contributors,...res]}:e));setModal("");setPt("");}
+  function doLg(){if(pIn===pin){setAdm(true);setModal("");setPIn("");}else setPEr("Wrong PIN");}
+  function chP(){if(np1.length<4){setPEr("Min 4 digits");return;}if(np1!==np2){setPEr("No match");return;}setPin(np1);setModal("");setNp1("");setNp2("");setPEr("");}
+  function aIn(){if(!iF.desc||!iF.amount)return;setInc(p=>[...p,{id:Date.now(),desc:iF.desc,amount:parseInt(iF.amount),date:new Date().toISOString().slice(0,10)}]);setIF({desc:"",amount:""});}
+  function aEx(){if(!xF.item||!xF.amount)return;setExp(p=>[...p,{id:Date.now(),item:xF.item,amount:parseInt(xF.amount),date:new Date().toISOString().slice(0,10)}]);setXF({item:"",amount:""});}
+  function bWA(m){
+    return waMsg
+      .replace(/\{name\}/g,m.name)
+      .replace(/\{amount\}/g,K(m.ta))
+      .replace(/\{cluster\}/g,m.cluster)
+      .replace(/\{phone\}/g,m.phone||"")
+      .replace(/\{year\}/g,yr);
+  }
+  function bWAAck(m){
+    return waMsgAck
+      .replace(/\{name\}/g,m.name)
+      .replace(/\{reg\}/g,K(m.c.reg||0))
+      .replace(/\{affil\}/g,K(m.c.affiliation||0))
+      .replace(/\{monthly\}/g,K(m.moPaid||0))
+      .replace(/\{pamoja\}/g,K((m.c.others||{}).pamoja||0))
+      .replace(/\{cluster\}/g,m.cluster)
+      .replace(/\{year\}/g,yr);
+  }
+  function addMoPay(){var i=document.getElementById("mpIn");var a=parseInt(i&&i.value)||0;if(!a)return;var mo={...ecF.monthly||{}};var r=a;for(var j=1;j<=12;j++){if(r<=0)break;var al=mo[j]||0;if(al<mot){var ad=Math.min(mot-al,r);mo[j]=al+ad;r-=ad;}}if(r>0)mo[el]=(mo[el]||0)+r;setEcF(p=>({...p,monthly:mo}));if(i)i.value="";}
+  function pXLSX(json, sheetName){
+    // Find header rows - this Excel has TWO header rows:
+    // Row 2: No. | NAME | PHONE | DESIGNATION | "MAY 2026 status" | (empty)...
+    // Row 3: (empty) | CLUSTER 1 | (empty) | (empty) | Registration | Monthly | Affiliation...
+    // Strategy: scan all rows up to row 6, build combined header preferring FINANCIAL terms
+    var hdrIdx=-1;
+    var colMap={};
+    
+    for(var i=0;i<Math.min(json.length,6);i++){
+      var row=json[i];
+      var rowStr=row.map(function(c){return String(c||"").toLowerCase();}).join(",");
+      var hasName=rowStr.includes("name");
+      var hasFinancial=rowStr.includes("registration")||rowStr.includes("monthly")||rowStr.includes("affil");
+      
+      if(hasName||hasFinancial){
+        hdrIdx=i;
+        // Build combined header: look at this row AND next row
+        // For each column, prefer the value that contains a financial/member keyword
+        var nextRow=json[i+1]||[];
+        var prevRow=i>0?json[i-1]:[];
+        
+        var allRows=[prevRow,row,nextRow];
+        // For each column, collect all non-empty values across the rows
+        var maxCols=Math.max(row.length,nextRow.length);
+        
+        for(var ci=0;ci<maxCols;ci++){
+          // Get best label for this column from all nearby rows
+          var labels=allRows.map(function(r){return String(r[ci]||"").toLowerCase().trim();}).filter(Boolean);
+          // Prefer the label that matches financial terms
+          var best=labels.find(function(s){
+            return s.includes("reg")||s.includes("month")||s.includes("affil")||
+                   s.includes("pamoja")||s.includes("sunday")||s.includes("arrear")||
+                   s.includes("remark")||s.includes("name")||s.includes("phone")||
+                   s.includes("desig");
+          })||labels[0]||"";
+          
+          if(best.includes("name")&&!best.includes("cluster")&&!best.includes("membership"))colMap.name=ci;
+          else if(best.includes("phone")||best.includes("mobile"))colMap.phone=ci;
+          else if(best.includes("desig")||best.includes("position"))colMap.desig=ci;
+          // Don't detect cluster from columns - use sheet name instead
+          // else if(best.includes("cluster")||best.includes("group"))colMap.cluster=ci;
+          else if(best.includes("reg")&&!best.includes("arrear"))colMap.reg=ci;
+          else if(best.includes("month")&&!best.includes("arrear"))colMap.monthly=ci;
+          else if(best.includes("affil"))colMap.affil=ci;
+          else if(best.includes("pamoja")||best.includes("sunday"))colMap.pamoja=ci;
+          else if(best.includes("arrear")||best.includes("balance")||best.includes("owing")){
+            // Prefer "Grand Total Arrears" over just "Arrears"
+            if(best.includes("grand")||best.includes("total"))colMap.grandTotal=ci;
+            else if(colMap.arrears===undefined)colMap.arrears=ci;
+          }
+          else if(best.includes("remark"))colMap.remarks=ci;
+        }
+        break;
+      }
+    }
+    
+    console.log("Sheet:",sheetName,"ColMap:",JSON.stringify(colMap));
+    if(hdrIdx<0){return[];}
+    
+    // Detect cluster from sheet name e.g. "CLUSTER 1(2025)", "CLUSTER 1 (2026)"
+    var clusterFromSheet="Cluster 1"; // default
+    var cn=String(sheetName||"");
+    var cm=cn.match(/cluster\s*(\d)/i);
+    if(cm)clusterFromSheet="Cluster "+cm[1];
+    
+    // Parse data rows
+    var results=[];
+    var startRow=hdrIdx+1;
+    // Skip if next row is also a sub-header
+    if(json[startRow]){
+      var sr=json[startRow];
+      var srStr=sr.map(function(c){return String(c||"").toLowerCase();}).join(",");
+      if(srStr.includes("membership")||srStr.includes("kshs")||srStr.includes("no.")&&!srStr.includes("phone"))startRow++;
+    }
+    
+    for(var r=startRow;r<json.length;r++){
+      var row=json[r];
+      if(!row||!row.length)continue;
+      var name=colMap.name!==undefined?String(row[colMap.name]||"").trim():"";
+      // Skip totals row, empty rows, formula rows
+      if(!name||name.toLowerCase()==="total"||name.toLowerCase().includes("total")||name.length<2)continue;
+      // Skip rows where name looks like a formula
+      if(name.startsWith("="))continue;
+      
+      var phone=colMap.phone!==undefined?String(row[colMap.phone]||"").replace(/[^0-9]/g,""):"";
+      var desig=colMap.desig!==undefined?String(row[colMap.desig]||"").trim():"Member";
+      var cluster=colMap.cluster!==undefined?String(row[colMap.cluster]||"").trim():clusterFromSheet||"Cluster 1";
+      // Helper to safely parse number from cell (handles strings, nulls, "Cleared")
+      var pn=function(v){
+        if(v===null||v===undefined||v==="")return 0;
+        var s=String(v).trim();
+        if(s.toLowerCase()==="cleared"||s.toLowerCase().includes("cleared"))return 0;
+        // Remove currency symbols, commas, spaces
+        s=s.replace(/[KESkes,\s]/g,"").replace(/[^0-9.\-]/g,"");
+        return parseFloat(s)||0;
+      };
+      var reg=colMap.reg!==undefined?pn(row[colMap.reg]):0;
+      var monthly=colMap.monthly!==undefined?pn(row[colMap.monthly]):0;
+      var affil=colMap.affil!==undefined?pn(row[colMap.affil]):0;
+      var pamoja=colMap.pamoja!==undefined?pn(row[colMap.pamoja]):0;
+      // Use Grand Total Arrears if available, else Arrears column
+      var arrArrCol=colMap.grandTotal!==undefined?colMap.grandTotal:colMap.arrears;
+      var arrears=arrArrCol!==undefined?pn(row[arrArrCol]):0;
+      // Double check: if "Cleared" anywhere in row, arrears = 0
+      var rowStr2=row.map(function(c){return String(c||"").toLowerCase();}).join(",");
+      if(rowStr2.includes("cleared"))arrears=0;
+      var remarks=colMap.remarks!==undefined?String(row[colMap.remarks]||"").trim():"";
+      
+      // Check if "Cleared" appears anywhere in the row
+      var rowStr2=row.map(function(c){return String(c||"").toLowerCase();}).join(",");
+      var isCleared=rowStr2.includes("cleared");
+      if(isCleared)arrears=0;
+      
+      // Match to existing member by PHONE NUMBER ONLY (names can duplicate)
+      var m=null;
+      if(phone.length>=9){
+        var ph9=phone.replace(/[^0-9]/g,"").slice(-9);
+        m=mem.find(function(x){
+          return x.phone&&x.phone.replace(/[^0-9]/g,"").slice(-9)===ph9;
+        });
+      }
+      
+      // Always use sheet-based cluster, cleaned to "Cluster N" format
+      var finalCluster=clusterFromSheet||"Cluster 1";
+      results.push({
+        rawName:name,phone:phone,desig:desig,
+        cluster:finalCluster,
+        member:m||null,reg,affiliation:affil,monthly,pamoja,
+        prevArrears:arrears,remarks,apply:true,
+        isNew:!m // flag for new members not yet in system
+      });
+    }
+    return results;
+  }
+  function pCSV(txt){
+    // Remove BOM if present
+    txt=txt.replace(/^﻿/,"");
+    // Detect delimiter: comma, semicolon, or tab
+    var firstLine=txt.split("\n")[0]||"";
+    var delim=firstLine.includes("\t")?"\t":firstLine.includes(";")?";":","
+    var ln=txt.split("\n").filter(l=>l.trim());
+    if(ln.length<2){setIM("No data found. Make sure your file has headers in row 1 and data from row 2.");return[];}
+    var h=ln[0].split(delim).map(x=>x.replace(/"/g,"").replace(/\r/g,"").trim().toLowerCase());
+    console.log("Headers found:",h);
+    var fi=k=>h.findIndex(x=>x.includes(k));
+    // Flexible header matching
+    var ni=fi("name");if(ni<0)ni=fi("member");if(ni<0)ni=0; // fallback to first col
+    var ri=fi("reg");
+    var ai=fi("affil");if(ai<0)ai=fi("affi");
+    var mi=fi("month");if(mi<0)mi=fi("mnth");
+    var pi=fi("pamoja");if(pi<0)pi=fi("sunday");if(pi<0)pi=fi("pamo");
+    var xi=fi("arrear");if(xi<0)xi=fi("balance");if(xi<0)xi=fi("owing");
+    var ci=fi("cluster");if(ci<0)ci=fi("group");
+    return ln.slice(1).map(line=>{
+      if(!line.trim())return null;
+      var c=line.split(delim).map(x=>x.replace(/"/g,"").replace(/\r/g,"").trim());
+      var name=ni>=0?c[ni]:"";
+      if(!name||name.length<2)return null;
+      var m=mem.find(x=>
+        x.name.toLowerCase().includes(name.toLowerCase().split(" ")[0])||
+        name.toLowerCase().includes(x.name.toLowerCase().split(" ")[0])
+      );
+      return{rawName:name,member:m||null,
+        reg:ri>=0?parseInt(c[ri].replace(/[^0-9]/g,""))||0:0,
+        affiliation:ai>=0?parseInt(c[ai].replace(/[^0-9]/g,""))||0:0,
+        monthly:mi>=0?parseInt(c[mi].replace(/[^0-9]/g,""))||0:0,
+        pamoja:pi>=0?parseInt(c[pi].replace(/[^0-9]/g,""))||0:0,
+        prevArrears:xi>=0?parseInt(c[xi].replace(/[^0-9]/g,""))||0:0,
+        apply:!!m};
+    }).filter(Boolean);
+  }
+  function apIm(){
+    var ta=iR.filter(r=>r.apply&&r.member);
+    ta.forEach(r=>{
+      var id=r.member.id;
+      setCon(p=>{
+        var e=p[id]||{reg:0,affiliation:0,monthly:{},others:{},prevArrears:0,arrearsList:[]};
+        // Build fresh monthly object from scratch based on total paid
+        // monthly from Excel = total amount paid (e.g. 500 = paid 5 months at 100 each)
+        var mo={};
+        if(r.monthly>0&&mot>0){
+          var monthsPaid=Math.floor(r.monthly/mot);
+          var remainder=r.monthly%mot;
+          // Fill complete months first
+          for(var i=1;i<=Math.min(monthsPaid,12);i++){
+            mo[i]=mot;
+          }
+          // Add remainder to next month if any
+          if(remainder>0&&monthsPaid<12){
+            mo[monthsPaid+1]=remainder;
+          }
+        }
+        // If monthly=0, mo stays empty - no months marked paid
+        return{...p,[id]:{
+          ...e,
+          reg:r.reg>0?r.reg:e.reg||0,
+          affiliation:r.affiliation>0?r.affiliation:e.affiliation||0,
+          monthly:mo,
+          others:{...e.others,pamoja:r.pamoja>0?r.pamoja:(e.others&&e.others.pamoja)||0},
+          prevArrears:r.prevArrears||0,
+          arrearsList:e.arrearsList||[]
+        }};
+      });
+    });// Also add new members not yet in system
+    var toAdd=iR.filter(function(r){return r.apply&&!r.member&&r.rawName&&r.rawName.length>1;});
+    // Deduplicate toAdd by phone/name
+    var addedKeys=new Set();
+    toAdd=toAdd.filter(function(r){
+      var k=(r.phone?r.phone.replace(/\D/g,"").slice(-9):"")||r.rawName.toLowerCase().trim();
+      if(addedKeys.has(k))return false;
+      addedKeys.add(k);
+      return true;
+    });
+    // Build all new members and contribs at once (single state update each)
+    if(toAdd.length>0){
+      var newMembers=toAdd.map(function(r){
+        var newId=Date.now()+Math.random();
+        var cl=r.cluster||"Cluster 1";
+        var clm2=(cl+"").match(/(\d)/);
+        cl=clm2?"Cluster "+clm2[1]:"Cluster 1";
+        return{id:newId,name:r.rawName,phone:r.phone||"",desig:r.desig||"Member",cluster:cl,_r:r};
+      });
+      // Add ALL new members in one setMem call
+      setMem(function(p){
+        return[...p,...newMembers.map(function(m){return{id:m.id,name:m.name,phone:m.phone,desig:m.desig,cluster:m.cluster};})];
+      });
+      // Add ALL contributions in one setCon call
+      setCon(function(p){
+        var newCons={...p};
+        newMembers.forEach(function(m){
+          var r=m._r;
+          var mo={};
+          if(r.monthly>0&&mot>0){
+            var mPaid=Math.floor(r.monthly/mot);
+            var mRem=r.monthly%mot;
+            for(var i=1;i<=Math.min(mPaid,12);i++){mo[i]=mot;}
+            if(mRem>0&&mPaid<12)mo[mPaid+1]=mRem;
+          }
+          newCons[m.id]={
+            reg:r.reg||0,
+            affiliation:r.affiliation||0,
+            monthly:mo,
+            others:{pamoja:r.pamoja||0},
+            prevArrears:r.prevArrears||0,
+            arrearsList:[],
+            remarks:r.remarks||""
+          };
+        });
+        return newCons;
+      });
+    }
+    setIM("Updated "+ta.length+" existing · Added "+toAdd.length+" new members");setISt("done");setISt("done");}
+  function hIF(e){
+    var f=e.target.files[0];if(!f)return;
+    var isXlsx=f.name.endsWith(".xlsx")||f.name.endsWith(".xls");
+    if(isXlsx){
+      // Read Excel using SheetJS
+      var rd=new FileReader();
+      rd.onload=ev=>{
+        try{
+          var data=new Uint8Array(ev.target.result);
+          var wb=XLSX.read(data,{type:"array"});
+          // Try all sheets, find one with member data
+          var allRows=[];
+          wb.SheetNames.forEach(function(sName){
+            var ws=wb.Sheets[sName];
+            var json=XLSX.utils.sheet_to_json(ws,{header:1,defval:""});
+            var rows=pXLSX(json,sName);
+            allRows=allRows.concat(rows);
+          });
+          // Deduplicate - keep latest sheet entry per person
+          // Sort sheets so newest year comes first (2026 > 2025)
+          // Already in allRows order - just deduplicate keeping LAST occurrence
+          // (last sheet processed = most recent year)
+          var seen={};
+          // First pass: record last index for each person
+          allRows.forEach(function(r,i){
+            if(!r.rawName)return;
+            var kName=r.rawName.toLowerCase().trim();
+            var kPhone=r.phone?r.phone.replace(/\D/g,"").slice(-9):"";
+            var key=kPhone.length>=7?kPhone:kName;
+            seen[key]=i; // overwrite with latest
+          });
+          // Second pass: keep only the last occurrence of each person
+          var keepIdx=new Set(Object.values(seen));
+          allRows=allRows.filter(function(r,i){
+            if(!r.rawName)return false;
+            var kName=r.rawName.toLowerCase().trim();
+            var kPhone=r.phone?r.phone.replace(/\D/g,"").slice(-9):"";
+            var key=kPhone.length>=7?kPhone:kName;
+            return seen[key]===i;
+          });
+          if(allRows.length){setIR(allRows);setISt("review");}
+          else setIM("No member data found. Check the file has columns: Name, Registration, Monthly, Affiliation.");
+        }catch(err){
+          setIM("Error reading Excel file: "+err.message);
+        }
+      };
+      rd.readAsArrayBuffer(f);
+    } else {
+      var rd2=new FileReader();
+      rd2.onload=ev=>{
+        var rows=pCSV(ev.target.result);
+        if(rows.length){setIR(rows);setISt("review");}
+        else setIM("No data found. Check row 1 has headers: Name, Registration, Affiliation, Monthly, Pamoja, Arrears.");
+      };
+      rd2.readAsText(f,"UTF-8");
+    }
+  }
+  function exBk(){var d=JSON.stringify({members:mem,contribs:con,events:evs,income:inc,expenses:exp,opening:op,org,branch:br,yr,pin,logo,regTarget:rt,afilTarget:at,moTarget:mot,syncUrl:su});var b=new Blob([d],{type:"application/json"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download="cma-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(u);}
+  function imBk(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=ev=>{try{var d=JSON.parse(ev.target.result);if(d.members)setMem(d.members);if(d.contribs)setCon(d.contribs);if(d.events)setEvs(d.events);if(d.income)setInc(d.income);if(d.expenses)setExp(d.expenses);if(d.opening!==undefined)setOp(d.opening);if(d.org)setOrg(d.org);if(d.branch)setBr(d.branch);if(d.yr)setYr(d.yr);if(d.pin)setPin(d.pin);if(d.logo)setLogo(d.logo);if(d.regTarget)setRt(d.regTarget);if(d.afilTarget)setAt(d.afilTarget);if(d.moTarget)setMot(d.moTarget);if(d.syncUrl)setSu(d.syncUrl);setSs("Restored ✓");}catch(err){setSs("Error: invalid file");}};rd.readAsText(f);}
+  function onTS(e){ty.current=e.touches[0].clientY;}
+  function onTM(e){const dy=e.touches[0].clientY-ty.current;if(dy>28&&mRef.current&&mRef.current.scrollTop<=0&&ptr==="idle")setPtr("pulling");}
+  function onTE(e){const dy=e.changedTouches[0].clientY-ty.current;if(dy>65&&mRef.current&&mRef.current.scrollTop<=0&&ptr==="pulling"){setPtr("loading");setTimeout(()=>{setPtr("done");setTimeout(()=>setPtr("idle"),800);},1500);}else if(ptr==="pulling")setPtr("idle");}
+
+  // ── UI HELPERS ────────────────────────────────────────────────
+  const Lb=({c})=><label style={{fontSize:11,fontWeight:700,color:T.su,display:"block",marginBottom:5,textTransform:"uppercase",letterSpacing:0.5}}>{c}</label>;
+  const Bt=({ch,on,bg,full,s={}})=><button className="bt" onClick={on} style={{border:"none",padding:"11px 18px",borderRadius:13,cursor:"pointer",fontFamily:"inherit",fontSize:13,fontWeight:700,background:bg||AG,color:"white",width:full?"100%":undefined,boxShadow:"0 3px 12px rgba(0,0,0,0.25)",...s}}>{ch}</button>;
+  const SubTab=({arr,val,set})=>(
+    <div style={{display:"flex",gap:6,marginBottom:14,background:T.cb,borderRadius:14,padding:4,border:"1px solid "+T.br}}>
+      {arr.map((t,i)=><button key={t} className="pr" onClick={()=>set(i)} style={{flex:1,padding:"9px",borderRadius:10,border:"none",background:val===i?AG:"transparent",color:val===i?"white":T.su,fontWeight:700,fontSize:12,fontFamily:"inherit",transition:"background 0.2s"}}>{t}</button>)}
+    </div>
+  );
+
+  const ptrEl=ptr!=="idle"&&(
+    <div key={ptr} style={{position:"fixed",top:90,left:"50%",zIndex:300,pointerEvents:"none",display:"flex",flexDirection:"column",alignItems:"center",gap:8,animation:ptr==="done"?"ptrExit 0.35s ease-in 0.2s both":"ptrBounce 0.4s cubic-bezier(.34,1.56,.64,1) both",transform:"translateX(-50%)"}}>
+      <div className={ptr==="loading"?"pp":""} style={{width:54,height:54,borderRadius:"50%",background:HG,border:"2px solid rgba(255,255,255,0.4)",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 8px 28px rgba(37,99,235,0.5)"}}>
+        {ptr==="loading"?<span className="sp" style={{fontSize:24,color:"white"}}>↻</span>:ptr==="done"?<span style={{fontSize:24,color:GR}}>✓</span>:<span className="pa" style={{fontSize:22,color:"white"}}>↓</span>}
+      </div>
+      <div style={{background:"rgba(13,26,46,0.95)",border:"1px solid rgba(255,255,255,0.15)",borderRadius:14,padding:"5px 16px",fontSize:10,fontWeight:800,letterSpacing:1,color:ptr==="done"?GR:ptr==="loading"?"#60a5fa":"rgba(255,255,255,0.6)"}}>
+        {ptr==="loading"?"REFRESHING...":ptr==="done"?"UP TO DATE ✓":"PULL TO REFRESH"}
+      </div>
+    </div>
+  );
+
+  return(
+    <div style={{fontFamily:"'Inter',-apple-system,sans-serif",minHeight:"100vh",background:T.bg,color:T.tx,fontSize:fs}}>
+      <style>{css}</style>
+
+      <div style={{background:HG,borderBottom:"1px solid rgba(255,255,255,0.1)",position:"sticky",top:0,zIndex:100}}>
+        <div style={{...RW,maxWidth:600,margin:"0 auto",padding:"12px 16px 0"}}>
+          <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <div style={{width:38,height:38,borderRadius:"50%",overflow:"hidden",background:"rgba(255,255,255,0.1)",border:"2px solid rgba(255,255,255,0.25)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+              {logo?<img src={logo} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:11,fontWeight:900,color:"white"}}>SF</span>}
+            </div>
+            <div>
+              <div style={{fontSize:14,fontWeight:900,color:"white",letterSpacing:0.2}}>St Francis of Assisi CMA</div>
+              <div style={{fontSize:9,color:"rgba(255,255,255,0.5)",letterSpacing:1.2}}>RUIRU LEDGER · ADMIN</div>
+            </div>
+          </div>
+          <div style={{display:"flex",gap:8,alignItems:"center"}}>
+            {adm?<span style={{fontSize:10,color:"white",fontWeight:800,background:"rgba(255,255,255,0.15)",padding:"4px 10px",borderRadius:20,border:"1px solid rgba(255,255,255,0.25)"}}>● Admin</span>:<Bt ch="Login" on={()=>setModal("lg")} s={{padding:"6px 14px",fontSize:11}}/>}
+          </div>
+        </div>
+        <div style={{display:"flex",maxWidth:600,margin:"0 auto",padding:"6px 10px 0",gap:2,overflowX:"auto",scrollbarWidth:"none"}}>
+          {TABS.map((t,i)=>(
+            <button key={t} className="pr" onClick={()=>setTab(i)} style={{flexShrink:0,padding:"7px 15px",borderRadius:20,border:"none",background:tab===i?"rgba(255,255,255,0.12)":"transparent",color:tab===i?"white":"rgba(255,255,255,0.45)",fontWeight:700,fontSize:12,fontFamily:"inherit"}}>
+              {t}
+            </button>
+          ))}
+        </div>
+        <div style={{height:2,background:T.cb,maxWidth:600,margin:"4px auto 0",position:"relative"}}>
+          <div style={{position:"absolute",height:2,width:(100/TABS.length)+"%",left:(tab/TABS.length*100)+"%",background:"white",borderRadius:2,transition:"left 0.3s cubic-bezier(.22,1,.36,1)"}}/>
+        </div>
+      </div>
+
+      {ptrEl}
+
+      <div ref={mRef} onTouchStart={onTS} onTouchMove={onTM} onTouchEnd={onTE} style={{maxWidth:600,margin:"0 auto",padding:"16px 14px 28px"}}>
+        <div key={tab} className="tc">
+
+          {tab===0&&<>
+            <div style={{background:HG,borderRadius:22,padding:"22px 20px",marginBottom:14,boxShadow:"0 12px 40px rgba(0,0,0,0.5)",position:"relative",overflow:"hidden",border:"1px solid rgba(255,255,255,0.1)"}}>
+              <div style={{position:"absolute",top:-40,right:-40,width:130,height:130,background:"radial-gradient(circle,rgba(255,255,255,0.08),transparent 70%)",borderRadius:"50%",pointerEvents:"none"}}/>
+              <div style={{fontSize:10,letterSpacing:3,color:"rgba(255,255,255,0.5)",textTransform:"uppercase",marginBottom:4}}>Net Balance</div>
+              <div style={{fontSize:32,fontWeight:900,color:"white",letterSpacing:-0.5,marginBottom:3}}>{K(nb)}</div>
+              <div style={{fontSize:11,color:"rgba(255,255,255,0.5)",marginBottom:10}}>{mem.length} members · {yr}</div>
+              <div style={{display:"flex",borderRadius:12,overflow:"hidden",background:"rgba(0,0,0,0.2)"}}>
+                {[["↑ Income",K(ti),GR],["↓ Expenses",K(te),RD],["Opening",K(op),"#60a5fa"]].map(([l,v,c])=>(
+                  <div key={l} style={{flex:1,padding:"8px 10px",borderRight:"1px solid rgba(255,255,255,0.06)"}}>
+                    <div style={{fontSize:8,color:"rgba(255,255,255,0.4)",marginBottom:2,letterSpacing:0.5}}>{l}</div>
+                    <div style={{fontSize:11,fontWeight:700,color:c}}>{v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,marginBottom:14}}>
+              {[{l:"Members",v:mem.length,c:"#60a5fa"},{l:"In Arrears",v:ar.length,c:RD},{l:"Events",v:evs.length,c:"#818cf8"}].map(x=>(
+                <div key={x.l} className="ci" style={{...CD,textAlign:"center",padding:"14px 8px"}}>
+                  <div style={{fontSize:28,fontWeight:900,color:x.c}}>{x.v}</div>
+                  <div style={{fontSize:10,color:T.su,marginTop:2}}>{x.l}</div>
+                </div>
+              ))}
+            </div>
+            {ar.slice(0,5).map(m=>(
+              <div key={m.id} className="ci" style={{...CD,display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 16px",borderLeft:"3px solid "+RD}}>
+                <div><div style={{fontSize:13,fontWeight:700,color:T.tx}}>{m.name}</div><div style={{fontSize:11,color:T.su,marginTop:1}}>{(()=>{var mc=String(m.cluster||"").trim();var num=mc.match(/\d/);return num?"Cluster "+num[0]:mc;})()}</div></div>
+                <div style={{background:T.db,color:T.dt,fontWeight:800,fontSize:12,padding:"5px 12px",borderRadius:20,border:"1px solid rgba(248,113,113,0.3)"}}>{K(m.ta)}</div>
+              </div>
+            ))}
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginTop:4}}>
+              {cs.map(c=>(
+                <div key={c.cl} className="ci" style={{...CD,padding:"13px 12px",overflow:"hidden",position:"relative"}}>
+                  <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:"linear-gradient(90deg,"+c.color+","+c.color+"44)"}}/>
+                  <div style={{fontSize:11,fontWeight:700,color:T.tx,marginTop:4}}>{c.cl}</div>
+                  <div style={{fontSize:10,color:T.su,marginBottom:6}}>{c.cnt} members</div>
+                  <div style={{fontSize:22,fontWeight:900,color:c.co>=80?GR:c.co>=50?"#60a5fa":RD}}>{c.co}%</div>
+                  <div style={{background:T.cb,borderRadius:99,height:5,marginTop:6,overflow:"hidden"}}>
+                    <div style={{width:c.co+"%",height:"100%",background:c.co>=80?"linear-gradient(90deg,#16a34a,#4ade80)":c.co>=50?"linear-gradient(90deg,#1e3a8a,#60a5fa)":"linear-gradient(90deg,#dc2626,#f87171)",borderRadius:99,transition:"width 0.8s cubic-bezier(.22,1,.36,1)"}}/>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>}
+
+          {tab===1&&<>
+            {adm&&<Bt ch="+ Add Member" on={()=>setModal("am")} full s={{marginBottom:14}}/>}
+            {CL.map((cl,ci)=>{
+              var clNum=cl.replace("Cluster ","").trim();
+              const cms=mem.filter(m=>{
+                var mc=String(m.cluster||"").trim();
+                var mcNum=mc.replace(/cluster/i,"").replace(/\s/g,"").trim();
+                return mcNum===clNum||mc===cl||mc.toLowerCase()===cl.toLowerCase();
+              });
+              const isOpen=openCluster===cl;
+              const paid=cms.filter(m=>{const st=ms.find(x=>x.id===m.id)||{ta:0};return st.ta===0;}).length;
+              return(
+                <div key={cl} className="ci" style={{...CD,padding:0,overflow:"hidden",marginBottom:10}}>
+                  {/* Cluster header — tap to expand */}
+                  <div className="pr" onClick={()=>setOpenCluster(isOpen?null:cl)} style={{padding:"14px 16px",cursor:"pointer"}}>
+                    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
+                      <div style={{width:12,height:12,borderRadius:"50%",background:CC[ci],boxShadow:"0 0 6px "+CC[ci],flexShrink:0}}/>
+                      <b style={{color:T.tx,fontSize:13,flex:1}}>{cl}</b>
+                      <span style={{fontSize:11,color:T.su,background:T.cb,padding:"2px 8px",borderRadius:20,border:"1px solid "+T.br}}>{cms.length} members</span>
+                      <span style={{fontSize:13,color:T.su,transition:"transform 0.25s",display:"inline-block",transform:isOpen?"rotate(180deg)":"rotate(0deg)",marginLeft:4}}>▾</span>
+                    </div>
+                    {/* Progress bar */}
+                    <div style={{background:T.cb,borderRadius:99,height:5,overflow:"hidden",border:"1px solid "+T.br}}>
+                      <div style={{width:(cms.length?Math.round(paid/cms.length*100):0)+"%",height:"100%",background:paid===cms.length&&cms.length>0?"linear-gradient(90deg,#16a34a,#4ade80)":"linear-gradient(90deg,#1e3a8a,#60a5fa)",borderRadius:99,transition:"width 0.8s"}}/>
+                    </div>
+                    <div style={{display:"flex",justifyContent:"space-between",marginTop:5,fontSize:10,color:T.su}}>
+                      <span>{paid} cleared</span>
+                      <span>{cms.length-paid} outstanding</span>
+                    </div>
+                  </div>
+                  {/* Members — shown when expanded */}
+                  {isOpen&&<div className="si" style={{borderTop:"1px solid "+T.br,padding:"8px 12px 12px"}}>
+                    {!cms.length&&<div style={{fontSize:11,color:T.su,textAlign:"center",padding:"16px 0"}}>No members yet</div>}
+                    {adm&&<Bt ch="+ Add Member to "+cl on={()=>{setMf({name:"",phone:"",desig:"Member",cluster:cl});setModal("am");}} full s={{marginBottom:10,fontSize:11,padding:"9px"}}/>}
+                    {cms.map(m=>{
+                      const st=ms.find(x=>x.id===m.id)||{ta:0};
+                      return(
+                        <div key={m.id} style={{padding:"10px 12px",background:T.cb,borderRadius:12,marginBottom:6,border:"1px solid "+(st.ta>0?"rgba(248,113,113,0.2)":"rgba(74,222,128,0.1)")}}>
+                          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                            <div>
+                              <div style={{fontSize:12,fontWeight:700,color:st.ta>0?T.dt:T.tx}}>{m.name}</div>
+                              <div style={{fontSize:10,color:T.su,marginTop:2}}>{m.desig} · {m.phone}</div>
+                            </div>
+                            <div style={{display:"flex",gap:6,alignItems:"center"}}>
+                              {st.ta>0&&<span style={{fontSize:11,fontWeight:800,color:T.dt,background:T.db,padding:"3px 8px",borderRadius:20}}>{K(st.ta)}</span>}
+                              {st.ta===0&&<span style={{fontSize:11,fontWeight:800,color:T.st,background:T.sb,padding:"3px 8px",borderRadius:20}}>✓</span>}
+                              {adm&&<Bt ch="Edit" on={()=>oEC(m)} s={{fontSize:10,padding:"5px 10px"}}/>}
+                              {adm&&<Bt ch="✕" on={()=>dM(m.id)} bg={RG} s={{fontSize:10,padding:"5px 8px"}}/>}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>}
+                </div>
+              );
+            })}
+          </>}
+
+          {tab===2&&<>
+            <SubTab arr={["Contributions","Meeting","Treasury"]} val={ft} set={setFt}/>
+            {ft===0&&<>
+              <div style={{...RW,marginBottom:12}}>
+                <span style={{fontSize:14,fontWeight:800,color:T.tx}}>Contributions</span>
+                {adm&&<Bt ch="Import CSV" on={()=>{setModal("im");setISt("upload");setIR([]);setIM("");}} bg={GG} s={{fontSize:11,padding:"7px 12px"}}/>}
+              </div>
+              <div style={{display:"flex",gap:4,marginBottom:14,overflowX:"auto",scrollbarWidth:"none"}}>
+                {CTABS.map((t,i)=>(
+                  <button key={t} className="pr" onClick={()=>setCt(i)} style={{flexShrink:0,padding:"7px 14px",borderRadius:20,border:"1px solid "+(ct===i?"rgba(96,165,250,0.5)":T.br),background:ct===i?"rgba(96,165,250,0.15)":"transparent",color:ct===i?"#60a5fa":T.su,fontWeight:700,fontSize:11,fontFamily:"inherit"}}>{t}</button>
+                ))}
+              </div>
+              {mem.map(m=>{
+                const c=gc(m.id);const st=ms.find(x=>x.id===m.id)||{ta:0,mp:0};
+                if(ct===4&&st.ta===0)return null;
+                const val=ct===0?c.reg:ct===1?c.affiliation:ct===2?st.mp:ct===3?(c.others||{}).pamoja||0:st.ta;
+                const ok=ct===0?c.reg>=rt:ct===1?c.affiliation>=at:ct===2?st.mp>=el*mot:false;
+                return(
+                  <div key={m.id} className="ci" style={CD}>
+                    <div style={RW}>
+                      <div><div style={{fontSize:12,fontWeight:700,color:ct===4?T.dt:T.tx}}>{m.name}</div><div style={{fontSize:10,color:T.su}}>{m.cluster}</div></div>
+                      <div style={{textAlign:"right"}}>
+                        {ct===3?<span style={{fontSize:11,color:T.tx}}>Pamoja: <b>{K(val)}</b></span>:<span style={{fontSize:13,fontWeight:800,color:ct===4?T.dt:ok?T.st:T.dt}}>{K(val)}</span>}
+                        {adm&&ct!==4&&<button className="bt" onClick={()=>oEC(m)} style={{fontSize:9,color:T.wt,background:"none",border:"none",cursor:"pointer",marginTop:2,display:"block"}}>Edit</button>}
+                      </div>
+                    </div>
+                    {ct===4&&(c.arrearsList||[]).length>0&&<div style={{marginTop:10,borderTop:"1px solid "+T.br,paddingTop:8}}>
+                      <div style={{fontSize:10,fontWeight:700,color:T.su,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>Previous Arrears by Year</div>
+                      <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:3,marginBottom:8}}>
+                        {[2023,2024,2025,2026,2027].map(y=>{
+                          const yt=(c.arrearsList||[]).filter(a=>parseInt(a.year)===y).reduce((s,a)=>s+a.amount,0);
+                          return yt>0?(<div key={y} style={{background:T.db,borderRadius:8,padding:"5px 4px",textAlign:"center",border:"1px solid rgba(248,113,113,0.2)"}}>
+                            <div style={{fontSize:8,color:T.su,fontWeight:700}}>{y}</div>
+                            <div style={{fontSize:10,fontWeight:800,color:T.dt}}>{K(yt)}</div>
+                          </div>):(<div key={y} style={{background:T.cb,borderRadius:8,padding:"5px 4px",textAlign:"center",border:"1px solid "+T.br}}>
+                            <div style={{fontSize:8,color:T.su,fontWeight:700}}>{y}</div>
+                            <div style={{fontSize:10,color:T.su}}>—</div>
+                          </div>);
+                        })}
+                      </div>
+                      {(c.arrearsList||[]).map((a,i)=>(
+                        <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 8px",background:T.cb,borderRadius:8,marginBottom:4,border:"1px solid rgba(248,113,113,0.15)"}}>
+                          <div>
+                            <div style={{fontSize:11,fontWeight:600,color:T.tx}}>{a.desc}</div>
+                            {a.year&&<div style={{fontSize:9,color:T.su}}>{a.year}</div>}
+                          </div>
+                          <span style={{fontSize:12,fontWeight:800,color:T.dt}}>{K(a.amount)}</span>
+                        </div>
+                      ))}
+                      {st.moArr>0&&<div style={{display:"flex",justifyContent:"space-between",padding:"6px 8px",background:T.cb,borderRadius:8,marginBottom:4,border:"1px solid rgba(248,113,113,0.15)"}}>
+                        <div><div style={{fontSize:11,fontWeight:600,color:T.tx}}>Monthly {new Date().getFullYear()}</div><div style={{fontSize:9,color:T.su}}>Current year</div></div>
+                        <span style={{fontSize:12,fontWeight:800,color:T.dt}}>{K(st.moArr)}</span>
+                      </div>}
+                      {Math.max(0,rt-(c.reg||0))>0&&<div style={{display:"flex",justifyContent:"space-between",padding:"6px 8px",background:T.cb,borderRadius:8,marginBottom:4,border:"1px solid rgba(248,113,113,0.15)"}}>
+                        <div><div style={{fontSize:11,fontWeight:600,color:T.tx}}>Registration {new Date().getFullYear()}</div><div style={{fontSize:9,color:T.su}}>Current year</div></div>
+                        <span style={{fontSize:12,fontWeight:800,color:T.dt}}>{K(Math.max(0,rt-(c.reg||0)))}</span>
+                      </div>}
+                      {Math.max(0,at-(c.affiliation||0))>0&&<div style={{display:"flex",justifyContent:"space-between",padding:"6px 8px",background:T.cb,borderRadius:8,marginBottom:4,border:"1px solid rgba(248,113,113,0.15)"}}>
+                        <div><div style={{fontSize:11,fontWeight:600,color:T.tx}}>Affiliation {new Date().getFullYear()}</div><div style={{fontSize:9,color:T.su}}>Current year</div></div>
+                        <span style={{fontSize:12,fontWeight:800,color:T.dt}}>{K(Math.max(0,at-(c.affiliation||0)))}</span>
+                      </div>}
+                    </div>}
+                    {ct===2&&<div style={{display:"flex",flexWrap:"wrap",gap:3,marginTop:8}}>
+                      {MO.map((mo,i)=>{const cv=(c.monthly||{})[i+1]>0;const du=i+1<=el;return<div key={mo} style={{padding:"2px 5px",borderRadius:4,fontSize:8,fontWeight:700,background:cv?T.sb:du?T.db:T.cb,color:cv?T.st:du?T.dt:T.su,border:"1px solid "+(cv?"rgba(74,222,128,0.25)":du?"rgba(248,113,113,0.2)":T.br)}}>{mo}{cv?" ✓":""}</div>;})}
+                    </div>}
+                  </div>
+                );
+              })}
+            </>}
+            {ft===1&&adm&&<>
+              {/* ── MEETING MODE ── */}
+              <div style={{...CD,marginBottom:10}}>
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:6}}>Meeting Payment Entry</div>
+                <div style={{fontSize:11,color:T.su,marginBottom:12}}>Select contribution type, tick members who paid, enter amounts, then tap Apply All</div>
+                <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:12}}>
+                  {[["monthly","Monthly"],["reg","Registration"],["affil","Affiliation"],["pamoja","Pamoja"],["other","Other"]].map(([k,l])=>(
+                    <button key={k} className="pr" onClick={()=>{setMtgType(k);setMtgSel({});}}
+                      style={{padding:"7px 14px",borderRadius:20,border:"1px solid "+(mtgType===k?"rgba(96,165,250,0.5)":T.br),
+                      background:mtgType===k?"rgba(96,165,250,0.15)":"transparent",
+                      color:mtgType===k?"#60a5fa":T.su,fontWeight:700,fontSize:11,fontFamily:"inherit"}}>
+                      {l}
+                    </button>
+                  ))}
+                </div>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+                  <span style={{fontSize:11,color:T.su}}>{Object.keys(mtgSel).length} selected</span>
+                  <div style={{display:"flex",gap:8}}>
+                    <button className="bt" onClick={()=>{
+                      var all={};
+                      mem.forEach(m=>{
+                        var def=mtgType==="monthly"?mot:mtgType==="reg"?rt:mtgType==="affil"?at:0;
+                        all[m.id]=all[m.id]||{};
+                        all[m.id][mtgType]=def;
+                      });
+                      setMtgSel(all);
+                    }} style={{fontSize:10,padding:"5px 10px",background:T.cb,border:"1px solid "+T.br,borderRadius:10,color:T.tx,cursor:"pointer",fontFamily:"inherit"}}>Select All</button>
+                    <button className="bt" onClick={()=>setMtgSel({})}
+                      style={{fontSize:10,padding:"5px 10px",background:T.cb,border:"1px solid "+T.br,borderRadius:10,color:T.tx,cursor:"pointer",fontFamily:"inherit"}}>Clear</button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Member list with checkboxes */}
+              {CL.map(cl=>{
+                const cms=mem.filter(m=>{
+                  var mc=String(m.cluster||"").trim();
+                  var num=mc.replace(/cluster/i,"").replace(/\s/g,"").trim();
+                  var clNum=cl.replace("Cluster ","");
+                  return mc===cl||num===clNum;
+                });
+                if(!cms.length)return null;
+                return(
+                  <div key={cl} style={{marginBottom:10}}>
+                    <div style={{fontSize:11,fontWeight:700,color:T.su,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>{cl}</div>
+                    {cms.map(m=>{
+                      var sel=mtgSel[m.id];
+                      var checked=!!sel;
+                      var amt=sel?sel[mtgType]||0:0;
+                      var defAmt=mtgType==="monthly"?mot:mtgType==="reg"?rt:mtgType==="affil"?at:0;
+                      return(
+                        <div key={m.id} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 14px",background:checked?T.wb:T.cb,borderRadius:12,marginBottom:6,border:"1px solid "+(checked?"rgba(96,165,250,0.3)":T.br),transition:"all 0.2s"}}>
+                          <input type="checkbox" checked={checked}
+                            onChange={e=>{
+                              if(e.target.checked){
+                                setMtgSel(p=>({...p,[m.id]:{...p[m.id],[mtgType]:defAmt||0}}));
+                              } else {
+                                setMtgSel(p=>{var n={...p};delete n[m.id];return n;});
+                              }
+                            }}
+                            style={{width:18,height:18,flexShrink:0,accentColor:"#60a5fa"}}
+                          />
+                          <div style={{flex:1,minWidth:0}}>
+                            <div style={{fontSize:12,fontWeight:700,color:T.tx,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.name}</div>
+                            <div style={{fontSize:10,color:T.su}}>{cl}</div>
+                          </div>
+                          {checked&&<input
+                            type="number"
+                            value={amt}
+                            onChange={e=>setMtgSel(p=>({...p,[m.id]:{...p[m.id],[mtgType]:parseInt(e.target.value)||0}}))}
+                            style={{width:80,padding:"5px 8px",borderRadius:8,border:"1px solid rgba(96,165,250,0.4)",background:"rgba(96,165,250,0.08)",color:T.tx,fontSize:12,fontWeight:700,fontFamily:"inherit",textAlign:"right"}}
+                          />}
+                          {!checked&&<span style={{fontSize:11,color:T.su,width:80,textAlign:"right"}}>{defAmt?K(defAmt):""}</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+
+              {/* Apply All button */}
+              {Object.keys(mtgSel).length>0&&<div style={{position:"sticky",bottom:0,background:T.bg,paddingTop:12,paddingBottom:8,borderTop:"1px solid "+T.br}}>
+                <div style={{...CD,marginBottom:0}}>
+                  <div style={{fontSize:12,color:T.su,marginBottom:8,textAlign:"center"}}>
+                    Apply {mtgType} payment to {Object.keys(mtgSel).length} members
+                    · Total: {K(Object.values(mtgSel).reduce((s,v)=>s+(v[mtgType]||0),0))}
+                  </div>
+                  <Bt ch={"✓ Apply All Payments"} full bg={GG} on={()=>{
+                    Object.entries(mtgSel).forEach(([id,vals])=>{
+                      var amt=vals[mtgType]||0;
+                      if(!amt)return;
+                      setCon(p=>{
+                        var e=p[id]||{reg:0,affiliation:0,monthly:{},others:{},prevArrears:0,arrearsList:[]};
+                        if(mtgType==="monthly"){
+                          // Add to current month
+                          var mo={...e.monthly||{}};
+                          mo[el]=(mo[el]||0)+amt;
+                          return{...p,[id]:{...e,monthly:mo}};
+                        } else if(mtgType==="reg"){
+                          return{...p,[id]:{...e,reg:(e.reg||0)+amt}};
+                        } else if(mtgType==="affil"){
+                          return{...p,[id]:{...e,affiliation:(e.affiliation||0)+amt}};
+                        } else if(mtgType==="pamoja"){
+                          return{...p,[id]:{...e,others:{...e.others,pamoja:((e.others&&e.others.pamoja)||0)+amt}}};
+                        } else {
+                          return{...p,[id]:{...e,others:{...e.others,other:((e.others&&e.others.other)||0)+amt}}};
+                        }
+                      });
+                    });
+                    setMtgSel({});
+                    setSs("Payments applied ✓");
+                  }}/>
+                </div>
+              </div>}
+              {!adm&&<div style={{...CD,textAlign:"center",padding:"40px"}}><div style={{fontSize:13,color:T.su}}>Login as Admin to use Meeting Mode</div></div>}
+            </>}
+
+            {ft===2&&<>
+              <div style={{background:HG,borderRadius:18,padding:"18px",marginBottom:14,boxShadow:"0 10px 32px rgba(0,0,0,0.4)",border:"1px solid rgba(255,255,255,0.1)"}}>
+                <div style={{fontSize:9,letterSpacing:3,color:"rgba(255,255,255,0.4)",textTransform:"uppercase"}}>Net Balance</div>
+                <div style={{fontSize:28,fontWeight:900,color:"white",margin:"4px 0"}}>{K(nb)}</div>
+                <div style={{display:"flex",gap:12,fontSize:10,color:"rgba(255,255,255,0.4)"}}><span>Opening: {K(op)}</span><span>In: {K(ti)}</span><span>Out: {K(te)}</span></div>
+              </div>
+              {adm&&<div style={CD}>
+                <Lb c="Opening Balance"/><input type="number" style={{...IS,marginBottom:10}} value={op} onChange={e=>setOp(+e.target.value)}/>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}}>
+                  <div><Lb c="Income Desc"/><input style={IS} value={iF.desc} onChange={e=>setIF(p=>({...p,desc:e.target.value}))} placeholder="Description"/></div>
+                  <div><Lb c="Amount"/><input type="number" style={IS} value={iF.amount} onChange={e=>setIF(p=>({...p,amount:e.target.value}))} placeholder="0"/></div>
+                </div>
+                <Bt ch="+ Add Income" on={aIn} bg={GG} full s={{marginBottom:10}}/>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}}>
+                  <div><Lb c="Expense Item"/><input style={IS} value={xF.item} onChange={e=>setXF(p=>({...p,item:e.target.value}))} placeholder="Item"/></div>
+                  <div><Lb c="Amount"/><input type="number" style={IS} value={xF.amount} onChange={e=>setXF(p=>({...p,amount:e.target.value}))} placeholder="0"/></div>
+                </div>
+                <Bt ch="+ Add Expense" on={aEx} bg={RG} full/>
+              </div>}
+              <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:8}}>Income</div>
+              {inc.map(i=><div key={i.id} className="ci" style={{...CD,...RW,padding:"11px 14px"}}>
+                <div><div style={{fontSize:12,color:T.tx,fontWeight:600}}>{i.desc}</div><div style={{fontSize:10,color:T.su}}>{i.date}</div></div>
+                <div style={{display:"flex",alignItems:"center",gap:8}}><b style={{color:T.st}}>{K(i.amount)}</b>{adm&&<button className="bt" onClick={()=>setInc(p=>p.filter(x=>x.id!==i.id))} style={{background:"none",border:"none",color:T.dt,cursor:"pointer",fontSize:16}}>✕</button>}</div>
+              </div>)}
+              <div style={{fontSize:13,fontWeight:800,color:T.tx,margin:"14px 0 8px"}}>Expenses</div>
+              {exp.map(e=><div key={e.id} className="ci" style={{...CD,...RW,padding:"11px 14px"}}>
+                <div><div style={{fontSize:12,color:T.tx,fontWeight:600}}>{e.item}</div><div style={{fontSize:10,color:T.su}}>{e.date}</div></div>
+                <div style={{display:"flex",alignItems:"center",gap:8}}><b style={{color:T.dt}}>{K(e.amount)}</b>{adm&&<button className="bt" onClick={()=>setExp(p=>p.filter(x=>x.id!==e.id))} style={{background:"none",border:"none",color:T.dt,cursor:"pointer",fontSize:16}}>✕</button>}</div>
+              </div>)}
+            </>}
+          </>}
+
+          {tab===3&&<>
+            <div style={{...RW,marginBottom:14}}>
+              <b style={{color:T.tx,fontSize:14}}>{evs.length} Events</b>
+              {adm&&<Bt ch="+ New" on={()=>setModal("ef")} s={{padding:"7px 16px",fontSize:12}}/>}
+            </div>
+            {!evs.length&&<div style={{textAlign:"center",padding:"60px",color:T.su}}>No events yet</div>}
+            {evs.map(e=>{
+              const op2=aEv===e.id;
+              const tc=e.contributors.reduce((s,c)=>s+(c.status==="paid"?c.amount:0),0);
+              const te2=(e.expenses||[]).reduce((s,x)=>s+x.amount,0);
+              return(
+                <div key={e.id} className="ci" style={{...CD,padding:0,overflow:"hidden"}}>
+                  <div style={{...RW,padding:"14px 16px"}}>
+                    <div className="pr" onClick={()=>setAEv(op2?null:e.id)} style={{flex:1}}>
+                      <div style={{fontSize:13,fontWeight:800,color:T.tx}}>{e.name}</div>
+                      <div style={{fontSize:11,color:T.su,marginTop:2}}>{e.date}</div>
+                    </div>
+                    <div style={{display:"flex",alignItems:"center",gap:10}}>
+                      <div style={{textAlign:"right"}}>
+                        <div style={{fontSize:14,fontWeight:900,color:T.st}}>{K(tc)}</div>
+                        <div style={{fontSize:10,color:T.su}}>collected</div>
+                      </div>
+                      {adm&&confirmDel!==e.id&&<button className="bt" onClick={()=>setConfirmDel(e.id)} style={{background:RG,border:"none",borderRadius:10,padding:"6px 10px",color:"white",cursor:"pointer",fontSize:13,fontWeight:700,flexShrink:0}}>✕</button>}
+                      {adm&&confirmDel===e.id&&<div style={{display:"flex",gap:4,alignItems:"center"}}>
+                        <button className="bt" onClick={()=>{setEvs(p=>p.filter(x=>x.id!==e.id));setConfirmDel(null);}} style={{background:RG,border:"none",borderRadius:10,padding:"6px 10px",color:"white",cursor:"pointer",fontSize:11,fontWeight:700,flexShrink:0}}>Delete</button>
+                        <button className="bt" onClick={()=>setConfirmDel(null)} style={{background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:10,padding:"6px 10px",color:"white",cursor:"pointer",fontSize:11,fontWeight:700,flexShrink:0}}>Cancel</button>
+                      </div>}
+                    </div>
+                  </div>
+                  {op2&&<div className="si" style={{padding:"0 16px 16px",borderTop:"1px solid "+T.br}}>
+                    <div style={{...RW,margin:"12px 0 10px"}}>
+                      <b style={{fontSize:12,color:T.tx}}>Contributors ({e.contributors.length})</b>
+                      {adm&&<div style={{display:"flex",gap:6}}>
+                        <Bt ch="Paste" on={()=>{setCEI(e.id);setModal("pm");}} bg={GG} s={{fontSize:10,padding:"5px 10px"}}/>
+                        <Bt ch="+ Add" on={()=>{setCEI(e.id);setModal("ac");}} s={{fontSize:10,padding:"5px 10px"}}/>
+                      </div>}
+                    </div>
+                    {e.contributors.map(c=>(
+                      <div key={c.id} style={{...RW,padding:"7px 10px",background:T.cb,borderRadius:10,marginBottom:5,border:"1px solid "+T.br}}>
+                        <div><div style={{fontSize:12,fontWeight:700,color:T.tx}}>{c.name}</div>{c.note&&<div style={{fontSize:10,color:T.su}}>{c.note}</div>}</div>
+                        <div style={{textAlign:"right"}}><div style={{fontSize:12,fontWeight:800,color:c.status==="paid"?T.st:T.dt}}>{K(c.amount)}</div><div style={{fontSize:9,color:T.su}}>{c.status}</div></div>
+                      </div>
+                    ))}
+                    <div style={{...RW,marginTop:10,padding:"8px 12px",background:T.cb,borderRadius:10,fontSize:11,border:"1px solid "+T.br}}>
+                      <span style={{color:T.su}}>In: <b style={{color:T.st}}>{K(tc)}</b></span>
+                      <span style={{color:T.su}}>Out: <b style={{color:T.dt}}>{K(te2)}</b></span>
+                      <span style={{color:T.su}}>Net: <b style={{color:tc-te2>=0?T.st:T.dt}}>{K(tc-te2)}</b></span>
+                    </div>
+                  </div>}
+                </div>
+              );
+            })}
+          </>}
+
+          {tab===4&&<>
+            <SubTab arr={["Notify","Settings"]} val={mt} set={setMt}/>
+            {mt===0&&(()=>{
+              const cleared=ms.filter(m=>m.ta===0&&m.phone);
+              const owing=ms.filter(m=>m.ta>0&&m.phone);
+              return(<>
+                {/* ── ARREARS REMINDERS ── */}
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:10}}>
+                  🔴 Arrears Reminders ({owing.length})
+                </div>
+                {owing.length>0&&<div style={{...CD,marginBottom:14}}>
+                  <div style={{fontSize:12,color:T.su,marginBottom:10}}>Send to all {owing.length} members with outstanding balance</div>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+                    <button className="bt" onClick={()=>{
+                      var nums=owing.map(m=>m.phone.replace(/\D/g,"")).filter(p=>p.length>=9).join(",");
+                      var msg=waMsg.replace(/\{name\}/g,"Member").replace(/\{amount\}/g,"your outstanding balance").replace(/\{cluster\}/g,"").replace(/\{year\}/g,String(yr)).replace(/\*/g,"");
+                      window.open("sms:"+nums+"?body="+encodeURIComponent(msg));
+                    }} style={{border:"none",padding:"11px",borderRadius:12,cursor:"pointer",fontFamily:"inherit",fontSize:12,fontWeight:700,background:"linear-gradient(135deg,#0f766e,#14b8a6)",color:"white"}}>
+                      📱 SMS All
+                    </button>
+                    <button className="bt" onClick={()=>{
+                      var nums=owing.map(m=>m.phone.replace(/\D/g,"")).join("\n");
+                      navigator.clipboard&&navigator.clipboard.writeText(nums).then(()=>{setSs("Numbers copied ✓");}).catch(()=>{});
+                    }} style={{border:"none",padding:"11px",borderRadius:12,cursor:"pointer",fontFamily:"inherit",fontSize:12,fontWeight:700,background:AG,color:"white"}}>
+                      📋 Copy Nums
+                    </button>
+                  </div>
+                </div>}
+                {owing.length===0&&<div style={{...CD,textAlign:"center",padding:"30px",marginBottom:14}}>
+                  <div style={{fontSize:32,marginBottom:8}}>🎉</div>
+                  <div style={{color:T.st,fontWeight:700}}>No arrears — all paid up!</div>
+                </div>}
+                {owing.map(m=>{
+                  const wa="https://wa.me/254"+m.phone.replace(/^0/,"").replace(/\D/g,"")+"?text="+encodeURIComponent(bWA(m));
+                  return(
+                    <div key={m.id} className="ci" style={{...CD,borderLeft:"3px solid "+T.dt}}>
+                      <div style={{...RW,marginBottom:10}}>
+                        <div>
+                          <div style={{fontSize:13,fontWeight:700,color:T.tx}}>{m.name}</div>
+                          <div style={{fontSize:10,color:T.su,marginTop:2}}>{m.cluster} · {m.phone}</div>
+                        </div>
+                        <div style={{background:T.db,color:T.dt,fontWeight:800,fontSize:12,padding:"5px 11px",borderRadius:20,border:"1px solid rgba(248,113,113,0.3)"}}>{K(m.ta)}</div>
+                      </div>
+                      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
+                        <a href={wa} target="_blank" rel="noreferrer" style={{display:"block",textAlign:"center",background:"linear-gradient(135deg,#075E54,#25D366)",borderRadius:12,padding:"10px",color:"white",textDecoration:"none",fontSize:12,fontWeight:700}}>📲 WhatsApp</a>
+                        <a href={"sms:"+m.phone.replace(/\D/g,"")+"?body="+encodeURIComponent(bWA(m).replace(/\*/g,""))} style={{display:"block",textAlign:"center",background:"linear-gradient(135deg,#0f766e,#14b8a6)",borderRadius:12,padding:"10px",color:"white",textDecoration:"none",fontSize:12,fontWeight:700}}>📱 SMS</a>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* ── ACKNOWLEDGEMENTS ── */}
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,margin:"20px 0 10px"}}>
+                  🟢 Acknowledgements ({cleared.length})
+                </div>
+                {cleared.length>0&&<div style={{...CD,marginBottom:14}}>
+                  <div style={{fontSize:12,color:T.su,marginBottom:10}}>Send thank-you to all {cleared.length} cleared members</div>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+                    <button className="bt" onClick={()=>{
+                      var nums=cleared.map(m=>m.phone.replace(/\D/g,"")).filter(p=>p.length>=9).join(",");
+                      var msg=waMsgAck.replace(/\{name\}/g,"Member").replace(/\{reg\}/g,"").replace(/\{affil\}/g,"").replace(/\{monthly\}/g,"").replace(/\{pamoja\}/g,"").replace(/\{cluster\}/g,"").replace(/\{year\}/g,String(yr)).replace(/\*/g,"");
+                      window.open("sms:"+nums+"?body="+encodeURIComponent(msg));
+                    }} style={{border:"none",padding:"11px",borderRadius:12,cursor:"pointer",fontFamily:"inherit",fontSize:12,fontWeight:700,background:"linear-gradient(135deg,#14532d,#16a34a)",color:"white"}}>
+                      📱 SMS All
+                    </button>
+                    <button className="bt" onClick={()=>{
+                      var nums=cleared.map(m=>m.phone.replace(/\D/g,"")).join("\n");
+                      navigator.clipboard&&navigator.clipboard.writeText(nums).then(()=>{setSs("Numbers copied ✓");}).catch(()=>{});
+                    }} style={{border:"none",padding:"11px",borderRadius:12,cursor:"pointer",fontFamily:"inherit",fontSize:12,fontWeight:700,background:GG,color:"white"}}>
+                      📋 Copy Nums
+                    </button>
+                  </div>
+                </div>}
+                {cleared.map(m=>{
+                  const wa2="https://wa.me/254"+m.phone.replace(/^0/,"").replace(/\D/g,"")+"?text="+encodeURIComponent(bWAAck(m));
+                  return(
+                    <div key={m.id} className="ci" style={{...CD,borderLeft:"3px solid "+T.st}}>
+                      <div style={{...RW,marginBottom:10}}>
+                        <div>
+                          <div style={{fontSize:13,fontWeight:700,color:T.tx}}>{m.name}</div>
+                          <div style={{fontSize:10,color:T.su,marginTop:2}}>{m.cluster} · {m.phone}</div>
+                        </div>
+                        <div style={{background:T.sb,color:T.st,fontWeight:800,fontSize:12,padding:"5px 11px",borderRadius:20,border:"1px solid rgba(74,222,128,0.3)"}}>✓ Cleared</div>
+                      </div>
+                      <div style={{fontSize:11,color:T.su,marginBottom:8}}>
+                        Reg: {K(m.c.reg||0)} · Affil: {K(m.c.affiliation||0)} · Monthly: {K(m.moPaid||0)}
+                      </div>
+                      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
+                        <a href={wa2} target="_blank" rel="noreferrer" style={{display:"block",textAlign:"center",background:"linear-gradient(135deg,#075E54,#25D366)",borderRadius:12,padding:"10px",color:"white",textDecoration:"none",fontSize:12,fontWeight:700}}>📲 WhatsApp</a>
+                        <a href={"sms:"+m.phone.replace(/\D/g,"")+"?body="+encodeURIComponent(bWAAck(m).replace(/\*/g,""))} style={{display:"block",textAlign:"center",background:"linear-gradient(135deg,#14532d,#16a34a)",borderRadius:12,padding:"10px",color:"white",textDecoration:"none",fontSize:12,fontWeight:700}}>📱 SMS</a>
+                      </div>
+                    </div>
+                  );
+                })}
+              </>);
+            })()}
+            {mt===1&&<>
+              <div style={CD}>
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:12}}>Contribution Targets</div>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
+                  <div><Lb c="Reg"/><input type="number" style={IS} value={rt} onChange={e=>setRt(+e.target.value)}/></div>
+                  <div><Lb c="Affil"/><input type="number" style={IS} value={at} onChange={e=>setAt(+e.target.value)}/></div>
+                  <div><Lb c="Monthly"/><input type="number" style={IS} value={mot} onChange={e=>setMot(+e.target.value)}/></div>
+                </div>
+              </div>
+              <div style={CD}>
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:12}}>WhatsApp Reminder Message</div>
+                <div style={{fontSize:11,color:T.su,marginBottom:8,lineHeight:1.5}}>
+                  Placeholders: <b style={{color:T.wt}}>{"{name}"}</b> <b style={{color:T.wt}}>{"{amount}"}</b> <b style={{color:T.wt}}>{"{cluster}"}</b> <b style={{color:T.wt}}>{"{year}"}</b>
+                </div>
+                <textarea
+                  style={{...IS,height:140,resize:"vertical",marginBottom:8,lineHeight:1.6}}
+                  value={waMsg}
+                  onChange={e=>setWaMsg(e.target.value)}
+                />
+                <div style={{background:T.cb,borderRadius:10,padding:"10px 12px",border:"1px solid "+T.br,marginBottom:6}}>
+                  <div style={{fontSize:10,color:T.su,marginBottom:4,fontWeight:700,textTransform:"uppercase",letterSpacing:0.5}}>Preview</div>
+                  <div style={{fontSize:11,color:T.tx,whiteSpace:"pre-wrap",lineHeight:1.6}}>{waMsg.replace(/\{name\}/g,"John Kamau").replace(/\{amount\}/g,"KES 2,500").replace(/\{cluster\}/g,"Cluster 1").replace(/\{year\}/g,yr)}</div>
+                </div>
+                <Bt ch="Reset to Default" on={()=>setWaMsg("Dear *{name}*,\n\nYour outstanding balance with St Francis of Assisi CMA Ruiru is *{amount}*.\n\nKindly settle at the next meeting.\n\nGod bless 🙏")} s={{fontSize:11,padding:"7px"}}/>
+              </div>
+              <div style={CD}>
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:12}}>✅ Acknowledgement Message</div>
+                <div style={{fontSize:11,color:T.su,marginBottom:8,lineHeight:1.5}}>
+                  Sent to cleared members. Placeholders: <b style={{color:T.wt}}>{"{name}"}</b> <b style={{color:T.wt}}>{"{reg}"}</b> <b style={{color:T.wt}}>{"{affil}"}</b> <b style={{color:T.wt}}>{"{monthly}"}</b> <b style={{color:T.wt}}>{"{pamoja}"}</b>
+                </div>
+                <textarea
+                  style={{...IS,height:160,resize:"vertical",marginBottom:8,lineHeight:1.6}}
+                  value={waMsgAck}
+                  onChange={e=>setWaMsgAck(e.target.value)}
+                />
+                <div style={{background:T.cb,borderRadius:10,padding:"10px 12px",border:"1px solid "+T.br,marginBottom:6}}>
+                  <div style={{fontSize:10,color:T.su,marginBottom:4,fontWeight:700,textTransform:"uppercase",letterSpacing:0.5}}>Preview</div>
+                  <div style={{fontSize:11,color:T.tx,whiteSpace:"pre-wrap",lineHeight:1.6}}>{waMsgAck.replace(/\{name\}/g,"John Kamau").replace(/\{reg\}/g,"KES 500").replace(/\{affil\}/g,"KES 1,300").replace(/\{monthly\}/g,"KES 1,200").replace(/\{pamoja\}/g,"KES 300").replace(/\{year\}/g,yr)}</div>
+                </div>
+                <Bt ch="Reset to Default" on={()=>setWaMsgAck("Dear *{name}*,\n\nThank you for your contributions to St Francis of Assisi CMA Ruiru.\n\n✅ Registration: *{reg}*\n✅ Affiliation: *{affil}*\n✅ Monthly paid: *{monthly}*\n\nYour account is fully cleared. God bless you 🙏")} s={{fontSize:11,padding:"7px"}}/>
+              </div>
+              <div style={CD}>
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:12}}>Organisation</div>
+                <Lb c="Name"/><input style={{...IS,marginBottom:8}} value={org} onChange={e=>setOrg(e.target.value)}/>
+                <Lb c="Branch"/><input style={{...IS,marginBottom:8}} value={br} onChange={e=>setBr(e.target.value)}/>
+                <Lb c="Year"/><input type="number" style={IS} value={yr} onChange={e=>setYr(+e.target.value)}/>
+              </div>
+              <div style={CD}>
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:12}}>Logo</div>
+                <div style={{display:"flex",gap:12,alignItems:"center"}}>
+                  <div style={{width:54,height:54,borderRadius:"50%",overflow:"hidden",background:T.cb,border:"2px solid "+T.br,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                    {logo?<img src={logo} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:24}}>+</span>}
+                  </div>
+                  <div style={{flex:1}}>
+                    <input type="file" accept="image/*" ref={lgR} style={{display:"none"}} onChange={e=>{var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=ev=>setLogo(ev.target.result);r.readAsDataURL(f);}}/>
+                    <Bt ch="Upload Logo" on={()=>lgR.current&&lgR.current.click()} full s={{marginBottom:6,fontSize:12}}/>
+                    {logo&&<button className="bt" onClick={()=>setLogo("")} style={{fontSize:11,color:T.dt,background:"none",border:"none",cursor:"pointer",padding:0}}>Remove</button>}
+                  </div>
+                </div>
+              </div>
+              <div style={{...CD,...RW}}>
+                <div style={{fontSize:13,fontWeight:800,color:T.tx}}>Admin PIN</div>
+                {adm?<Bt ch="Change PIN" on={()=>setModal("cp")}/>:<span style={{fontSize:12,color:T.su}}>Login first</span>}
+              </div>
+              {adm&&<div style={CD}>
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:8}}>Data Tools</div>
+                <Bt ch="Remove Duplicate Members" full bg={RG} on={()=>{
+                  setMem(function(p){
+                    var seen={};
+                    return p.filter(function(m){
+                      var phone=m.phone?m.phone.replace(/\D/g,"").slice(-9):"";
+                      var key=phone.length>=7?phone:m.name.toLowerCase().trim();
+                      if(seen[key])return false;
+                      seen[key]=true;
+                      return true;
+                    });
+                  });
+                  setSs("Duplicates removed ✓");
+                }}/>
+                <div style={{fontSize:10,color:T.su,marginTop:6,marginBottom:12}}>Removes members with duplicate names or phone numbers</div>
+                <Bt ch="Remove Invalid Cluster Members" full bg={RG} on={()=>{
+                  const validClusters=["Cluster 1","Cluster 2","Cluster 3","Cluster 4","Cluster 5","Cluster 6","Cluster 7","Cluster 8"];
+                  setMem(function(p){
+                    return p.filter(function(m){
+                      var mc=String(m.cluster||"").trim();
+                      var num=mc.replace(/cluster/i,"").replace(/\s/g,"").trim();
+                      return validClusters.some(function(vc){
+                        return vc===mc||vc.replace("Cluster ","")===num;
+                      });
+                    });
+                  });
+                  setSs("Invalid cluster members removed ✓");
+                }}/>
+                <div style={{fontSize:10,color:T.su,marginTop:6,marginBottom:12}}>Removes members not in Clusters 1-8</div>
+                {ss==="CONFIRM_CLEAR"
+                  ?<div style={{display:"flex",gap:8}}>
+                    <Bt ch="YES — Delete All" full bg={RG} on={()=>{setMem([]);setCon({});setSs("All members cleared ✓");}}/>
+                    <Bt ch="Cancel" full bg={AG} on={()=>setSs("")}/>
+                  </div>
+                  :<Bt ch="⚠ Clear ALL Members" full bg={RG} on={()=>setSs("CONFIRM_CLEAR")}/>}
+                <div style={{fontSize:10,color:T.su,marginTop:6}}>{ss==="CONFIRM_CLEAR"?"Are you sure? This cannot be undone!":"Deletes all members and their contributions"}</div>
+              </div>}
+              <div style={CD}>
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:16}}>Appearance</div>
+                <div style={{...RW,marginBottom:20}}>
+                  <div>
+                    <div style={{fontSize:13,fontWeight:600,color:T.tx}}>Dark Mode</div>
+                    <div style={{fontSize:11,color:T.su,marginTop:2}}>{dk?"Dark theme active":"Light theme active"}</div>
+                  </div>
+                  <div className="pr" onClick={()=>setDk(d=>!d)} style={{width:52,height:30,borderRadius:15,background:dk?AG:"rgba(150,150,150,0.3)",position:"relative",transition:"background 0.3s",flexShrink:0,cursor:"pointer"}}>
+                    <div style={{position:"absolute",top:3,left:dk?24:3,width:22,height:22,borderRadius:"50%",background:"white",boxShadow:"0 2px 6px rgba(0,0,0,0.3)",transition:"left 0.25s cubic-bezier(.22,1,.36,1)"}}/>
+                  </div>
+                </div>
+                <div style={{...RW,marginBottom:12}}>
+                  <div style={{fontSize:13,fontWeight:600,color:T.tx}}>Font Size</div>
+                  <span style={{fontSize:12,color:T.su,fontWeight:700}}>{fs}px</span>
+                </div>
+                <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:8}}>
+                  <button className="pr" onClick={()=>setFs(f=>Math.max(11,f-1))} style={{width:36,height:36,borderRadius:"50%",background:T.cb,border:"1px solid "+T.br,color:T.tx,fontSize:20,fontWeight:700,fontFamily:"inherit",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>−</button>
+                  <div style={{flex:1,position:"relative",height:24,display:"flex",alignItems:"center"}}>
+                    <div style={{width:"100%",height:4,background:T.cb,borderRadius:4,border:"1px solid "+T.br,position:"absolute"}}/>
+                    <div style={{position:"absolute",left:0,height:4,width:((fs-11)/9*100)+"%",background:AG,borderRadius:4,transition:"width 0.2s"}}/>
+                    {[11,13,15,17,19,20].map(v=>(
+                      <button key={v} className="pr" onClick={()=>setFs(v)} style={{position:"absolute",top:"50%",left:((v-11)/9*100)+"%",transform:"translate(-50%,-50%)",width:16,height:16,borderRadius:"50%",background:fs===v?"#60a5fa":T.cd,border:"2px solid "+(fs===v?"#60a5fa":T.br),cursor:"pointer",padding:0,transition:"all 0.2s"}}/>
+                    ))}
+                  </div>
+                  <button className="pr" onClick={()=>setFs(f=>Math.min(20,f+1))} style={{width:36,height:36,borderRadius:"50%",background:T.cb,border:"1px solid "+T.br,color:T.tx,fontSize:20,fontWeight:700,fontFamily:"inherit",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>+</button>
+                </div>
+                <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:T.su,padding:"0 20px"}}>
+                  <span>Small</span><span>Default</span><span>Large</span>
+                </div>
+              </div>
+              <div style={CD}>
+                <div style={{fontSize:13,fontWeight:800,color:T.tx,marginBottom:12}}>Backup & Sync</div>
+                {ss&&<div style={{fontSize:11,color:ss.includes("Error")?T.dt:T.st,marginBottom:10,padding:"8px 10px",background:ss.includes("Error")?T.db:T.sb,borderRadius:10}}>{ss}</div>}
+                {ls&&<div style={{fontSize:10,color:T.su,marginBottom:10}}>Last: {ls}</div>}
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
+                  <Bt ch="Export" on={exBk} bg={GG} s={{fontSize:11,padding:"9px"}}/>
+                  <label style={{display:"block",textAlign:"center",background:"linear-gradient(135deg,#78350f,#d97706)",color:"white",padding:"11px",borderRadius:13,fontSize:11,fontWeight:700,cursor:"pointer"}}>Restore<input type="file" accept=".json" style={{display:"none"}} onChange={imBk}/></label>
+                </div>
+                <Lb c="Sheets URL"/>
+                <input style={{...IS,marginBottom:10,fontSize:11}} value={su} onChange={e=>setSu(e.target.value)} placeholder="https://script.google.com/macros/s/..."/>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+                  <Bt ch="Sync →" on={()=>{if(!su){setSs("No URL");return;}setSs("Syncing...");fetch(su,{method:"POST",body:JSON.stringify({members:mem,contribs:con,events:evs,income:inc,expenses:exp,opening:op,org,branch:br,yr})}).then(()=>{var t=new Date().toLocaleString();setLs(t);setSs("Synced ✓");}).catch(()=>setSs("Sync failed"));}} s={{fontSize:11,padding:"9px"}}/>
+                  <Bt ch="← Load" on={()=>{if(!su){setSs("No URL");return;}setSs("Fetching...");fetch(su+"?action=read").then(r=>r.json()).then(d=>{if(d.members)setMem(d.members);if(d.contribs)setCon(d.contribs);if(d.events)setEvs(d.events);if(d.income)setInc(d.income);if(d.expenses)setExp(d.expenses);if(d.opening!==undefined)setOp(d.opening);setSs("Loaded ✓");}).catch(()=>setSs("Fetch failed"));}} bg="linear-gradient(135deg,#4c1d95,#7c3aed)" s={{fontSize:11,padding:"9px"}}/>
+                </div>
+              </div>
+            </>}
+          </>}
+
+        </div>
+      </div>
+
+      {modal==="lg"&&<div className="mi" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center"}} onClick={()=>{setModal("");setPIn("");setPEr("");}}>
+        <div style={{background:T.hd,border:"1px solid "+T.br,borderRadius:"24px 24px 0 0",padding:"20px 18px 36px",width:"100%",maxWidth:480,maxHeight:"88vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+          <div style={{width:36,height:4,borderRadius:2,background:T.cb,margin:"0 auto 18px"}}/>
+          <div style={{...RW,marginBottom:16}}><b style={{fontSize:15,color:T.tx}}>Admin Login</b><button className="bt" onClick={()=>{setModal("");setPIn("");setPEr("");}} style={{background:T.cb,border:"none",width:30,height:30,borderRadius:"50%",cursor:"pointer",color:T.su,fontSize:16}}>×</button></div>
+          <Lb c="PIN"/><input type="password" style={{...IS,marginBottom:10}} value={pIn} onChange={e=>{setPIn(e.target.value);setPEr("");}} placeholder="Enter PIN" maxLength={6} autoFocus/>
+          {pEr&&<div style={{color:T.dt,fontSize:12,marginBottom:10,padding:"6px 10px",background:T.db,borderRadius:8}}>{pEr}</div>}
+          <Bt ch="Login" on={doLg} full/>
+        </div>
+      </div>}
+      {modal==="cp"&&<div className="mi" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center"}} onClick={()=>{setModal("");setNp1("");setNp2("");setPEr("");}}>
+        <div style={{background:T.hd,border:"1px solid "+T.br,borderRadius:"24px 24px 0 0",padding:"20px 18px 36px",width:"100%",maxWidth:480}} onClick={e=>e.stopPropagation()}>
+          <div style={{width:36,height:4,borderRadius:2,background:T.cb,margin:"0 auto 18px"}}/>
+          <div style={{...RW,marginBottom:16}}><b style={{fontSize:15,color:T.tx}}>Change PIN</b><button className="bt" onClick={()=>{setModal("");setNp1("");setNp2("");setPEr("");}} style={{background:T.cb,border:"none",width:30,height:30,borderRadius:"50%",cursor:"pointer",color:T.su,fontSize:16}}>×</button></div>
+          <Lb c="New PIN"/><input type="password" style={{...IS,marginBottom:8}} value={np1} onChange={e=>setNp1(e.target.value)} maxLength={6}/>
+          <Lb c="Confirm"/><input type="password" style={{...IS,marginBottom:8}} value={np2} onChange={e=>setNp2(e.target.value)} maxLength={6}/>
+          {pEr&&<div style={{color:T.dt,fontSize:12,marginBottom:8}}>{pEr}</div>}
+          <Bt ch="Save PIN" on={chP} full/>
+        </div>
+      </div>}
+      {modal==="am"&&<div className="mi" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center"}} onClick={()=>setModal("")}>
+        <div style={{background:T.hd,border:"1px solid "+T.br,borderRadius:"24px 24px 0 0",padding:"20px 18px 36px",width:"100%",maxWidth:480,maxHeight:"88vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+          <div style={{width:36,height:4,borderRadius:2,background:T.cb,margin:"0 auto 18px"}}/>
+          <div style={{...RW,marginBottom:16}}><b style={{fontSize:15,color:T.tx}}>Add Member</b><button className="bt" onClick={()=>setModal("")} style={{background:T.cb,border:"none",width:30,height:30,borderRadius:"50%",cursor:"pointer",color:T.su,fontSize:16}}>×</button></div>
+          <Lb c="Name"/><input style={{...IS,marginBottom:8}} value={mf.name} onChange={e=>setMf(p=>({...p,name:e.target.value}))} placeholder="Full name"/>
+          <Lb c="Phone"/><input style={{...IS,marginBottom:8}} value={mf.phone} onChange={e=>setMf(p=>({...p,phone:e.target.value}))} placeholder="07xx-xxxxxx"/>
+          <Lb c="Cluster"/><select style={{...IS,marginBottom:8}} value={mf.cluster} onChange={e=>setMf(p=>({...p,cluster:e.target.value}))}>{CL.map(c=><option key={c}>{c}</option>)}</select>
+          <Lb c="Designation"/><select style={{...IS,marginBottom:14}} value={mf.desig} onChange={e=>setMf(p=>({...p,desig:e.target.value}))}>{["Team Leader","V-Team Leader","Member"].map(d=><option key={d}>{d}</option>)}</select>
+          <Bt ch="Save Member" on={aM} full/>
+        </div>
+      </div>}
+      {modal==="ec"&&ecM&&<div className="mi" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center"}} onClick={()=>setModal("")}>
+        <div style={{background:T.hd,border:"1px solid "+T.br,borderRadius:"24px 24px 0 0",padding:"20px 18px 36px",width:"100%",maxWidth:480,maxHeight:"88vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+          <div style={{width:36,height:4,borderRadius:2,background:T.cb,margin:"0 auto 18px"}}/>
+          <div style={{...RW,marginBottom:16}}><b style={{fontSize:15,color:T.tx}}>Edit — {ecM.name}</b><button className="bt" onClick={()=>setModal("")} style={{background:T.cb,border:"none",width:30,height:30,borderRadius:"50%",cursor:"pointer",color:T.su,fontSize:16}}>×</button></div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
+            <div><Lb c={"Reg ("+rt+")"}/><input type="number" style={IS} value={ecF.reg||0} onChange={e=>setEcF(p=>({...p,reg:+e.target.value}))}/></div>
+            <div><Lb c={"Affil ("+at+")"}/><input type="number" style={IS} value={ecF.affiliation||0} onChange={e=>setEcF(p=>({...p,affiliation:+e.target.value}))}/></div>
+          </div>
+          <Lb c="Monthly Status"/>
+          <div style={{background:T.cb,borderRadius:10,padding:"10px",marginBottom:8,border:"1px solid "+T.br}}>
+            <div style={{fontSize:11,color:T.su,marginBottom:6}}>KES {Object.values(ecF.monthly||{}).reduce((s,v)=>s+v,0).toLocaleString()} / KES {(el*mot).toLocaleString()} paid</div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:3}}>
+              {MO.map((mo,i)=>{var pd=(ecF.monthly||{})[i+1]||0;var du=i+1<=el;return<div key={mo} style={{padding:"3px 6px",borderRadius:5,fontSize:9,fontWeight:700,background:pd>=mot?T.sb:du?T.db:T.cb,color:pd>=mot?T.st:du?T.dt:T.su,border:"1px solid "+(pd>=mot?"rgba(74,222,128,0.25)":du?"rgba(248,113,113,0.2)":T.br)}}>{mo}{pd>0?" ✓":""}</div>;})}
+            </div>
+          </div>
+          <Lb c="Add Payment (KES)"/>
+          <div style={{display:"flex",gap:8,marginBottom:10}}><input type="number" id="mpIn" style={{...IS,flex:1}} placeholder={"e.g. "+(mot*3)}/><Bt ch="Add" on={addMoPay}/></div>
+          <Lb c="Pamoja Sunday"/><input type="number" style={{...IS,marginBottom:8}} value={(ecF.others||{}).pamoja||0} onChange={e=>setEcF(p=>({...p,others:{...p.others,pamoja:+e.target.value}}))}/>
+          <Lb c="Previous Arrears by Year"/>
+        {(()=>{
+          const YEARS=[2023,2024,2025,2026,2027];
+          const arrList=ecF.arrearsList||[];
+          // Get total per year
+          const yearTotals={};
+          YEARS.forEach(y=>{yearTotals[y]=0;});
+          arrList.forEach(a=>{
+            const y=parseInt(a.year)||0;
+            if(y>=2023&&y<=2027)yearTotals[y]=(yearTotals[y]||0)+a.amount;
+          });
+          const grandTotal=arrList.reduce((s,a)=>s+a.amount,0);
+          return(<>
+            {/* Year columns grid */}
+            <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:4,marginBottom:10}}>
+              {YEARS.map(y=>(
+                <div key={y} style={{background:yearTotals[y]>0?T.db:T.cb,borderRadius:10,padding:"8px 6px",textAlign:"center",border:"1px solid "+(yearTotals[y]>0?"rgba(248,113,113,0.25)":T.br)}}>
+                  <div style={{fontSize:9,color:T.su,marginBottom:3,fontWeight:700}}>{y}</div>
+                  <div style={{fontSize:11,fontWeight:900,color:yearTotals[y]>0?T.dt:T.su}}>{yearTotals[y]>0?K(yearTotals[y]):"—"}</div>
+                </div>
+              ))}
+            </div>
+            {/* Detailed list */}
+            {arrList.length>0&&<div style={{background:T.cb,borderRadius:10,padding:"8px 10px",marginBottom:8,border:"1px solid "+T.br}}>
+              {arrList.map((a,i)=>(
+                <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:i<arrList.length-1?"1px solid "+T.br:"none"}}>
+                  <div>
+                    <div style={{fontSize:11,fontWeight:600,color:T.tx}}>{a.desc}</div>
+                    <div style={{fontSize:9,color:T.su}}>{a.year}</div>
+                  </div>
+                  <div style={{display:"flex",alignItems:"center",gap:8}}>
+                    <span style={{fontSize:12,fontWeight:800,color:T.dt}}>{K(a.amount)}</span>
+                    <button className="bt" onClick={()=>setEcF(p=>({...p,arrearsList:p.arrearsList.filter((_,j)=>j!==i)}))} style={{background:"none",border:"none",color:T.dt,cursor:"pointer",fontSize:15}}>✕</button>
+                  </div>
+                </div>
+              ))}
+              <div style={{fontSize:11,fontWeight:800,color:T.dt,marginTop:6,textAlign:"right",paddingTop:6,borderTop:"1px solid "+T.br}}>Total: {K(grandTotal)}</div>
+            </div>}
+            {arrList.length===0&&<div style={{fontSize:11,color:T.su,marginBottom:8,padding:"8px 10px",background:T.cb,borderRadius:10,border:"1px solid "+T.br,textAlign:"center"}}>No previous arrears recorded</div>}
+            {/* Add entry */}
+            <div style={{background:T.cb,borderRadius:10,padding:"10px",marginBottom:8,border:"1px solid "+T.br}}>
+              <div style={{fontSize:11,fontWeight:700,color:T.su,marginBottom:8,textTransform:"uppercase",letterSpacing:0.5}}>Add Arrear Entry</div>
+              <input id="arrDesc" style={{...IS,marginBottom:6}} placeholder="e.g. Registration / Monthly / Affiliation"/>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:6}}>
+                <select id="arrYear" style={IS}>
+                  {YEARS.map(y=><option key={y} value={y}>{y}</option>)}
+                </select>
+                <input type="number" id="arrAmt" style={IS} placeholder="Amount (KES)"/>
+              </div>
+              <button className="bt" onClick={()=>{
+                var desc=document.getElementById("arrDesc").value.trim();
+                var year=document.getElementById("arrYear").value;
+                var amt=parseInt(document.getElementById("arrAmt").value)||0;
+                if(!desc||!amt)return;
+                setEcF(p=>({...p,arrearsList:[...(p.arrearsList||[]),{desc,year,amount:amt}]}));
+                document.getElementById("arrDesc").value="";
+                document.getElementById("arrAmt").value="";
+              }} style={{border:"none",padding:"9px",borderRadius:10,cursor:"pointer",fontFamily:"inherit",fontSize:12,fontWeight:700,background:AG,color:"white",width:"100%"}}>+ Add Entry</button>
+            </div>
+          </>);
+        })()}
+          <Lb c="Remarks"/><input style={{...IS,marginBottom:14}} value={ecF.remarks||""} onChange={e=>setEcF(p=>({...p,remarks:e.target.value}))}/>
+          <Bt ch="Save Changes" on={svEC} full/>
+        </div>
+      </div>}
+      {modal==="ef"&&<div className="mi" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center"}} onClick={()=>setModal("")}>
+        <div style={{background:T.hd,border:"1px solid "+T.br,borderRadius:"24px 24px 0 0",padding:"20px 18px 36px",width:"100%",maxWidth:480}} onClick={e=>e.stopPropagation()}>
+          <div style={{width:36,height:4,borderRadius:2,background:T.cb,margin:"0 auto 18px"}}/>
+          <div style={{...RW,marginBottom:16}}><b style={{fontSize:15,color:T.tx}}>New Event</b><button className="bt" onClick={()=>setModal("")} style={{background:T.cb,border:"none",width:30,height:30,borderRadius:"50%",cursor:"pointer",color:T.su,fontSize:16}}>×</button></div>
+          <Lb c="Name"/><input style={{...IS,marginBottom:8}} value={eF.name} onChange={e=>setEF(p=>({...p,name:e.target.value}))} placeholder="e.g. Fundraiser 2026"/>
+          <Lb c="Date"/><input type="date" style={{...IS,marginBottom:8}} value={eF.date} onChange={e=>setEF(p=>({...p,date:e.target.value}))}/>
+          <Lb c="Description"/><input style={{...IS,marginBottom:14}} value={eF.desc} onChange={e=>setEF(p=>({...p,desc:e.target.value}))}/>
+          <Bt ch="Create Event" on={aEV} full/>
+        </div>
+      </div>}
+      {modal==="ac"&&cEI&&<div className="mi" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center"}} onClick={()=>setModal("")}>
+        <div style={{background:T.hd,border:"1px solid "+T.br,borderRadius:"24px 24px 0 0",padding:"20px 18px 36px",width:"100%",maxWidth:480}} onClick={e=>e.stopPropagation()}>
+          <div style={{width:36,height:4,borderRadius:2,background:T.cb,margin:"0 auto 18px"}}/>
+          <div style={{...RW,marginBottom:16}}><b style={{fontSize:15,color:T.tx}}>Add Contributor</b><button className="bt" onClick={()=>setModal("")} style={{background:T.cb,border:"none",width:30,height:30,borderRadius:"50%",cursor:"pointer",color:T.su,fontSize:16}}>×</button></div>
+          <Lb c="Name"/><input style={{...IS,marginBottom:8}} value={cF.name} onChange={e=>setCF(p=>({...p,name:e.target.value}))} placeholder="Name"/>
+          <Lb c="Amount"/><input type="number" style={{...IS,marginBottom:8}} value={cF.amount} onChange={e=>setCF(p=>({...p,amount:e.target.value}))} placeholder="0"/>
+          <Lb c="Status"/><select style={{...IS,marginBottom:8}} value={cF.status} onChange={e=>setCF(p=>({...p,status:e.target.value}))}><option value="paid">Paid</option><option value="pending">Pending</option></select>
+          <Lb c="Note"/><input style={{...IS,marginBottom:14}} value={cF.note} onChange={e=>setCF(p=>({...p,note:e.target.value}))}/>
+          <Bt ch="Add" on={aCo} full/>
+        </div>
+      </div>}
+      {modal==="pm"&&cEI&&<div className="mi" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center"}} onClick={()=>{setModal("");setPt("");}}>
+        <div style={{background:T.hd,border:"1px solid "+T.br,borderRadius:"24px 24px 0 0",padding:"20px 18px 36px",width:"100%",maxWidth:480}} onClick={e=>e.stopPropagation()}>
+          <div style={{width:36,height:4,borderRadius:2,background:T.cb,margin:"0 auto 18px"}}/>
+          <div style={{...RW,marginBottom:16}}><b style={{fontSize:15,color:T.tx}}>Paste List</b><button className="bt" onClick={()=>{setModal("");setPt("");}} style={{background:T.cb,border:"none",width:30,height:30,borderRadius:"50%",cursor:"pointer",color:T.su,fontSize:16}}>×</button></div>
+          <Lb c="Paste WhatsApp list"/><textarea style={{...IS,height:130,resize:"vertical",marginBottom:12}} value={pt} onChange={e=>setPt(e.target.value)} placeholder={"John Kamau KES 500 OK\nJane Wanjiru KES 300"}/>
+          <Bt ch="Import" on={doPaste} full/>
+        </div>
+      </div>}
+      {modal==="im"&&<div className="mi" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center"}} onClick={()=>setModal("")}>
+        <div style={{background:T.hd,border:"1px solid "+T.br,borderRadius:"24px 24px 0 0",padding:"20px 18px 36px",width:"100%",maxWidth:480,maxHeight:"88vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+          <div style={{width:36,height:4,borderRadius:2,background:T.cb,margin:"0 auto 18px"}}/>
+          <div style={{...RW,marginBottom:16}}><b style={{fontSize:15,color:T.tx}}>Import CSV</b><button className="bt" onClick={()=>setModal("")} style={{background:T.cb,border:"none",width:30,height:30,borderRadius:"50%",cursor:"pointer",color:T.su,fontSize:16}}>×</button></div>
+          {iSt==="upload"&&<div><div style={{background:T.wb,borderRadius:10,padding:"10px 12px",marginBottom:12,fontSize:11,color:T.wt,border:"1px solid rgba(96,165,250,0.2)"}}>
+  <b>Supported formats:</b> Excel (.xlsx) and CSV (.csv)<br/><br/>
+  <b>Required columns:</b> Name, Registration, Affiliation, Monthly, Pamoja, Arrears<br/>
+  <span style={{opacity:0.7}}>Headers auto-detected. Sheet name used for cluster (e.g. "Cluster 1 2026")</span>
+</div><input type="file" accept=".csv,.txt" ref={imR} style={{display:"none"}} onChange={hIF}/><Bt ch="Select CSV File" on={()=>imR.current&&imR.current.click()} full s={{marginBottom:8}}/>{iM&&<div style={{color:T.dt,fontSize:12,marginTop:8}}>{iM}</div>}</div>}
+          {iSt==="review"&&<div>
+            <div style={{...RW,marginBottom:10}}>
+  <span style={{fontSize:12,color:T.tx}}>
+    <b style={{color:T.st}}>{iR.filter(r=>r.member).length}</b> matched·
+    <b style={{color:"#60a5fa",marginLeft:4}}>{iR.filter(r=>r.isNew).length}</b> new·
+    <b style={{color:T.su,marginLeft:4}}>{iR.filter(r=>r.apply).length}</b> selected
+  </span>
+  <Bt ch="All" on={()=>setIR(p=>p.map(r=>({...r,apply:true})))} s={{fontSize:10,padding:"5px 10px"}}/>
+</div>
+            <div style={{maxHeight:250,overflowY:"auto",marginBottom:12}}>
+              {iR.map((r,i)=>(
+                <div key={i} style={{padding:"8px 10px",background:r.member?T.sb:r.isNew?"rgba(37,99,235,0.1)":T.db,borderRadius:10,marginBottom:6,border:"1px solid "+(r.member?"rgba(74,222,128,0.2)":r.isNew?"rgba(96,165,250,0.25)":"rgba(248,113,113,0.2)"),opacity:r.apply?1:0.5}}>
+                  <div style={{...RW}}>
+                  <div>
+                    <div style={{fontSize:12,fontWeight:700,color:T.tx}}>{r.rawName}</div>
+                    <div style={{fontSize:10,color:r.member?T.st:r.isNew?"#60a5fa":T.dt}}>
+                      {r.member?"✓ Matched: "+r.member.name:r.isNew?"+ New member (will be added)":"No match"}
+                    </div>
+                    {r.isNew&&<div style={{fontSize:9,color:T.su}}>
+                      {r.cluster} · {r.desig} · {r.phone}
+                    </div>}
+                  </div>
+                  <input type="checkbox" checked={!!r.apply} onChange={e=>{const ch=e.target.checked;setIR(p=>p.map((x,j)=>j===i?{...x,apply:ch}:x));}}/>
+                </div>
+                </div>
+              ))}
+            </div>
+            <Bt ch={"Apply "+iR.filter(r=>r.apply).length+" Records"} on={apIm} bg={GG} full/>
+          </div>}
+          {iSt==="done"&&<div style={{textAlign:"center",padding:"20px"}}><div style={{fontSize:48,marginBottom:12}}>✅</div><div style={{color:T.st,fontWeight:800,fontSize:14,marginBottom:20}}>{iM}</div><Bt ch="Done" on={()=>setModal("")} full/></div>}
+        </div>
+      </div>}
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(AdminApp));
+  </script>
+  <script>
+    var DEFAULT_LOGO="data:image/jpeg;base64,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";
+    (function(){
+      try{
+        var d=localStorage.getItem('cma_ruiru_v13');
+        var parsed=d?JSON.parse(d):{};
+        if(!parsed.logo){parsed.logo=DEFAULT_LOGO;localStorage.setItem('cma_ruiru_v13',JSON.stringify(parsed));}
+        var logoSrc=parsed.logo||DEFAULT_LOGO;
+        var el=document.getElementById('loader-logo');
+        if(el)el.innerHTML='<img src="'+logoSrc+'" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>';
+        if(parsed.org){var nm=document.getElementById('loader-name');if(nm)nm.textContent=parsed.org;}
+        if(parsed.branch){var sb=document.getElementById('loader-sub');if(sb)sb.textContent=parsed.branch;}
+      }catch(e){}
+    })();
+    window.__hideSplash=function(){var l=document.getElementById('loader');if(l){l.classList.add('fade');setTimeout(()=>l.style.display='none',400);}};
+    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  </script>
+</body>
+</html>
